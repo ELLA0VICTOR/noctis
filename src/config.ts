@@ -27,7 +27,9 @@ export const configSchema = z.object({
     testRepeats: z.literal(3),
   }).strict(),
   shift: z.object({ hours: z.number().positive().max(24), passIntervalMin: positiveInt }).strict(),
-  publish: z.object({ pushBranches: z.boolean(), sonarBranchAnalysis: z.boolean().default(false) }).strict(),
+  publish: z.object({ pushBranches: z.boolean(), sonarBranchAnalysis: z.boolean().default(false), sonarPullRequests: z.boolean().optional() })
+    .strict().refine(({ sonarPullRequests, pushBranches, sonarBranchAnalysis }) => !sonarPullRequests || (pushBranches && !sonarBranchAnalysis),
+      'Sonar PR gating requires branch pushes and cannot be combined with Sonar branch analysis'),
   exclude: z.array(z.string().min(1)),
 }).strict();
 

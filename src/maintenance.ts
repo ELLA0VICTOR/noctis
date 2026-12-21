@@ -3,9 +3,12 @@ import type { Config } from './config.ts';
 import type { Event, EventLog } from './log/events.ts';
 import { safeError } from './log/redact.ts';
 import { dedicatedWorktree, git } from './tools/git.ts';
+import { GitHubPulls } from './tools/github.ts';
 import { runTests } from './tools/tests.ts';
 import type { SonarClient } from './tools/sonar.ts';
 import type { Decision } from './types.ts';
+import { openLedger } from './workflow/ledger.ts';
+import { waitForPull, type Pulls } from './workflow/pr-effects.ts';
 
 export function decisionEvents(events: Event[]): Decision[] {
   const decisions = new Map<string, Decision>();
@@ -19,13 +22,23 @@ export function decisionEvents(events: Event[]): Decision[] {
   return [...decisions.values()];
 }
 
-export async function maintain(root: string, config: Config, sonar: SonarClient, events: Event[], log: EventLog, retest = true) {
+export async function maintain(root: string, config: Config, sonar: SonarClient, events: Event[], log: EventLog, retest = true, injectedPulls?: Pulls) {
   let rechecked = 0;
   let reran = 0;
   for (const decision of decisionEvents(events)) {
     const id = decision.targetId;
-    if (decision.outcome !== 'kept' || !decision.testFile || !decision.target) continue;
+    if (!decision.testFile || !decision.target) continue;
     const prior = events.findLast((entry) => entry.kind === 'sonar.rechecked' && entry.target === id);
+    if (decision.outcome === 'pending' && config.publish.sonarPullRequests && decision.pullRequest && decision.branch
+      && !['verified', 'failed'].includes(String(prior?.data?.status))) {
+      const pulls = injectedPulls ?? new GitHubPulls(config.target.forkUrl, config.target.repoPath);
+      const ledger = await openLedger(join(root, '.noctis', 'ledger.json'));
+      const verdict = await waitForPull({ ledger, log, pulls, target: decision.target, branch: decision.branch, base: config.target.mainBranch },
+        decision.pullRequest, sonar, config.target.sonarProjectKey, 0);
+      await log.write({ kind: 'sonar.rechecked', target: id, data: verdict });
+      rechecked++;
+    }
+    if (decision.outcome !== 'kept') continue;
     if (decision.sonar === 'pending' && !['verified', 'failed'].includes(String(prior?.data?.status)) && decision.sha && decision.branch) {
       const published = events.find((entry) => entry.kind === 'branch.published' && entry.target === id);
       const verdict = await sonar.verifyBranch({ project: config.target.sonarProjectKey, mainBranch: config.target.mainBranch,

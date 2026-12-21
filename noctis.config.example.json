@@ -18,6 +18,6 @@
     "testRepeats": 3
   },
   "shift": { "hours": 7, "passIntervalMin": 15 },
-  "publish": { "pushBranches": true, "sonarBranchAnalysis": false },
+  "publish": { "pushBranches": true, "sonarBranchAnalysis": false, "sonarPullRequests": true },
   "exclude": ["**/*.d.ts", "**/generated/**"]
 }

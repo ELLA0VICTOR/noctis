@@ -87,7 +87,8 @@ export async function runPass(root: string, config: Config, plan: Plan, resume: 
   }
   const stopEarly = () => log.entries.some(({ kind, data }) => kind === 'decision' && data?.target === null && data.reason === 'declined_by_scout');
   for (; slot <= plan.maxTargets && !stopEarly(); slot++) {
-    const state = await runTarget(directory, log, actions, { runId: plan.id, slot, drill: plan.drill, completed: [...completed] });
+    const state = await runTarget(directory, log, actions, { runId: plan.id, slot, drill: plan.drill,
+      ...(plan.drill && config.publish.sonarPullRequests && { sonarDrill: true }), completed: [...completed] });
     if (state.target) completed.add(state.target.key);
   }
   await log.write({ kind: 'pass.ended', id: 'pass:ended', data: { decisions: log.entries.filter(({ kind }) => kind === 'decision').length } });

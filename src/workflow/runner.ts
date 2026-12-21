@@ -6,11 +6,12 @@ import { safeError } from '../log/redact.ts';
 import { loadCheckpoint, saveCheckpoint } from './checkpoint.ts';
 import { makeWorkflow, type Actions, type RunInput, type State, type Step, workflowVersion } from './define.ts';
 
-const inputSchema = z.object({ runId: z.string(), slot: z.number().int().positive(), drill: z.boolean(), completed: z.array(z.string()) });
+const inputSchema = z.object({ runId: z.string(), slot: z.number().int().positive(), drill: z.boolean(), sonarDrill: z.boolean().optional(), completed: z.array(z.string()) });
 
 export async function runTarget(directory: string, log: EventLog, actions: Actions, initial: RunInput | null) {
   const previous = initial ? null : await loadCheckpoint(directory, workflowVersion);
-  const input = initial ?? inputSchema.parse(previous?.omega.state.input);
+  const { sonarDrill, ...savedInput } = initial ?? inputSchema.parse(previous?.omega.state.input);
+  const input: RunInput = { ...savedInput, ...(sonarDrill && { sonarDrill }) };
   let active: { step: Step; state: State } | undefined;
   const { workflow, tools } = makeWorkflow(input, actions, (step, state) => { active = { step, state }; });
   const { runtime } = createOmega({ tools });
@@ -24,7 +25,7 @@ export async function runTarget(directory: string, log: EventLog, actions: Actio
     await saveCheckpoint(directory, { runId: input.runId, savedAt: new Date().toISOString(), workflowVersion, omega });
     await log.write({ kind: 'checkpoint.saved', ...detail, data: { omegaRunId: event.workflowRunId, slot: input.slot,
       completedSteps: omega.completedNodeIds, nextStep: omega.nextNodeIds[0] ?? null, phase: omega.phase } });
-    if (!previous && input.drill && omega.nextNodeIds[0] === 'critic1' && active?.state.target) {
+    if (!previous && input.drill && !input.sonarDrill && omega.nextNodeIds[0] === 'critic1' && active?.state.target) {
       const wrote = active.state.sha && log.entries.some((entry) => entry.kind === 'tirion.call' && entry.target === target);
       if (wrote) {
         await log.write({ kind: 'drill.pause', ...detail, data: { completed: omega.completedNodeIds, next: 'critic1' } });

@@ -139,6 +139,128 @@ function verifier(options: { main?: string; target?: string; issueCount?: number
   });
 }
 
+const prInput = { project, pullRequest: 1, sha, waitMs: 0 };
+const pullRequest = { key: '1', commit: { sha }, analysisDate: analysis.date, pullRequestUuidV1: 'pr-uuid' };
+const ceTask = { componentId: pullRequest.pullRequestUuidV1, pullRequest: '1', status: 'SUCCESS',
+  analysisId: 'pr-analysis', submittedAt: '2026-01-01T00:00:12+0000', executedAt: '2026-01-01T00:00:15+0000' };
+const pendingPR = { status: 'pending', coverage: null, prGate: { status: 'pending', conditions: [] } };
+
+function prVerifier(options: {
+  first?: typeof pullRequest | null;
+  second?: typeof pullRequest | null;
+  ce?: () => Response;
+  params?: Record<string, string>;
+  gate?: 'OK' | 'ERROR' | 'WARN' | 'NONE';
+  listedGate?: 'OK' | 'ERROR';
+} = {}) {
+  let listReads = 0;
+  const conditions = [{ metricKey: 'new_coverage', status: options.gate ?? 'OK', actualValue: '73.3',
+    errorThreshold: '80', comparator: 'LT' }, { metricKey: 'new_violations', status: 'OK' }];
+  return { ...mockClient(url => {
+    switch (url.pathname) {
+      case '/api/project_pull_requests/list': {
+        expect(Object.fromEntries(url.searchParams)).toEqual({ project });
+        const current = listReads++ === 0 || options.second === undefined ? options.first : options.second;
+        const other = { ...pullRequest, key: '5' };
+        return Response.json({ pullRequests: current === null ? [other] : [other, { ...(current ?? pullRequest),
+          status: { qualityGateStatus: options.listedGate ?? options.gate ?? 'OK' },
+        }] });
+      }
+      case '/api/ce/activity':
+        expect(Object.fromEntries(url.searchParams)).toEqual({ component: project, onlyCurrents: 'true' });
+        return options.ce?.() ?? Response.json({ tasks: [ceTask] });
+      case '/api/qualitygates/project_status':
+        expect(Object.fromEntries(url.searchParams)).toEqual(options.params ?? { analysisId: ceTask.analysisId });
+        return Response.json({ projectStatus: { status: options.gate ?? 'OK', conditions } });
+      default: throw new Error('Unexpected request');
+    }
+  }), conditions };
+}
+
+describe('pull-request verification', () => {
+  it.each([['OK', 'verified'], ['ERROR', 'failed'], ['WARN', 'failed']] as const)(
+    'pins a %s gate to the exact PR CE analysis and preserves conditions', async (gate, status) => {
+      const { client, fetcher, conditions } = prVerifier({ gate, ce: () => Response.json({ tasks: [
+        { ...ceTask, pullRequest: '5', analysisId: 'wrong-pr-number' },
+        { ...ceTask, componentId: 'different-uuid', analysisId: 'wrong-uuid' }, ceTask,
+      ] }) });
+      await expect(client.verifyPullRequest(prInput)).resolves.toMatchObject({ status, coverage: null,
+        prGate: { status, analysisId: ceTask.analysisId, conditions } });
+      expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+        '/api/project_pull_requests/list', '/api/ce/activity', '/api/qualitygates/project_status', '/api/project_pull_requests/list',
+      ]);
+    },
+  );
+
+  it.each([null, { ...pullRequest, commit: { sha: 'stale' } }, { ...pullRequest, commit: { sha: sha.slice(0, 12) } }])(
+    'probes once without reading gate evidence from a missing or non-exact head: %o', async first => {
+      const { client, fetcher } = prVerifier({ first, gate: 'ERROR' });
+      await expect(client.verifyPullRequest(prInput)).resolves.toMatchObject(pendingPR);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([{ ...pullRequest, analysisDate: '2026-01-01T00:01:00+0000' },
+    { ...pullRequest, commit: { sha: 'superseded' } }, null])('discards a gate when the PR scan changes: %o', async second => {
+    const { client, fetcher } = prVerifier({ second, gate: 'ERROR' });
+    await expect(client.verifyPullRequest(prInput)).resolves.toMatchObject({ ...pendingPR, detail: expect.stringContaining('changed') });
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it('does not pin to a stale CE task that finished after this scan started', async () => {
+    const { client, fetcher } = prVerifier({ ce: () => Response.json({ tasks: [{ ...ceTask, submittedAt: '2025-12-31T23:59:00+0000' }] }) });
+    await expect(client.verifyPullRequest(prInput)).resolves.toMatchObject(pendingPR);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('can use a bracketed PR-scoped gate when CE is not available for the project', async () => {
+    const { client, fetcher, conditions } = prVerifier({ ce: () => new Response(null, { status: 403 }),
+      params: { projectKey: project, pullRequest: '1' } });
+    await expect(client.verifyPullRequest(prInput)).resolves.toMatchObject({ status: 'verified', coverage: null,
+      prGate: { status: 'verified', conditions } });
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it('discards inconsistent gate statuses even when the scan did not change', async () => {
+    const { client } = prVerifier({ listedGate: 'ERROR' });
+    await expect(client.verifyPullRequest(prInput)).resolves.toMatchObject({ ...pendingPR, detail: expect.stringContaining('inconsistent') });
+  });
+
+  it('keeps an unreported gate pending', async () => {
+    const { client } = prVerifier({ gate: 'NONE', listedGate: 'OK' });
+    await expect(client.verifyPullRequest(prInput)).resolves.toMatchObject({ ...pendingPR, detail: expect.stringContaining('not reported') });
+  });
+
+  it('retries a transport outage and returns pending without exposing the response', async () => {
+    const { client, fetcher } = mockClient(() => new Response(token, { status: 503 }));
+    await expect(client.verifyPullRequest(prInput)).resolves.toMatchObject({ ...pendingPR,
+      detail: 'Sonar project_pull_requests/list: HTTP 503' });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it('returns the last pending reason if the polling budget runs out', async () => {
+    const { client, fetcher } = prVerifier({ first: null });
+    await expect(client.verifyPullRequest({ ...prInput, waitMs: 30 })).resolves.toMatchObject({ ...pendingPR,
+      detail: expect.stringMatching(/timed out: No Sonar analysis/) });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('aborts in-flight gate requests at the verification deadline', async () => {
+    const { client, fetcher } = prVerifier();
+    let observed: AbortSignal | null | undefined;
+    fetcher.mockImplementationOnce(async () => Response.json({ pullRequests: [pullRequest] }))
+      .mockImplementationOnce(async () => Response.json({ tasks: [ceTask] }))
+      .mockImplementationOnce((_url, init) => new Promise((_resolve, reject) => {
+        observed = init?.signal;
+        observed?.addEventListener('abort', () => reject(observed?.reason), { once: true });
+      }));
+    await expect(client.verifyPullRequest({ ...prInput, waitMs: 30 })).resolves.toMatchObject({ ...pendingPR,
+      detail: expect.stringContaining('timed out') });
+    expect(observed?.aborted).toBe(true);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+});
+
 describe('branch verification', () => {
   it('verifies only the exact revision, with higher overall coverage and no unresolved test issues', async () => {
     const { client, fetcher } = verifier();

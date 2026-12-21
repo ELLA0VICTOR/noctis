@@ -29,7 +29,7 @@ it('enforces the actual minimum Node version', () => {
 
 it('checks authentication and coverage without returning credential values', async () => {
   const results = await doctor('/noctis', cfg);
-  expect(results).toHaveLength(7);
+  expect(results).toHaveLength(8);
   expect(results.every(({ ok }) => ok)).toBe(true);
   expect(results.find(({ name }) => name === 'Sonar')?.detail).toContain('1 files');
   expect(JSON.stringify(results)).not.toContain('fixture-sonar-value');
@@ -43,6 +43,6 @@ it('surfaces multiple independent setup problems instead of hiding them after th
   vi.mocked(getBase).mockRejectedValue(Error('Target checkout must be clean'));
   vi.mocked(prepareStryker).mockRejectedValue(Error('Stryker is missing'));
   const results = await doctor('/noctis', cfg);
-  expect(results.filter(({ ok }) => !ok).map(({ name }) => name)).toEqual(['Tirion subscription', 'Required Tirion sandbox', 'Gemini', 'Sonar', 'Target', 'Stryker']);
+  expect(results.filter(({ ok }) => !ok).map(({ name }) => name)).toEqual(['Tirion subscription', 'Required Tirion sandbox', 'Gemini', 'GitHub PR access', 'Sonar', 'Target', 'Stryker']);
   expect(SonarClient).not.toHaveBeenCalled();
 });

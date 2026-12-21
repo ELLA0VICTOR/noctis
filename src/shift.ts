@@ -105,10 +105,18 @@ export async function runShift(root: string, config: Config, options: ShiftOptio
   await runtime.cleanHeld(root, config, events, log);
   await runtime.metadata(root, config, log);
   const decisions = decisionEvents(events);
-  const kept = decisions.filter(({ outcome }) => outcome === 'kept').length;
+  const rechecked = new Map(events.filter(({ kind, target }) => kind === 'sonar.rechecked' && target)
+    .map(({ target, data }) => [target, data?.status]));
+  const outcomes = decisions.map(({ targetId, outcome }) => {
+    if (outcome !== 'pending') return outcome;
+    const status = rechecked.get(targetId);
+    return status === 'verified' ? 'kept' : status === 'failed' ? 'held' : 'pending';
+  });
+  const kept = outcomes.filter((outcome) => outcome === 'kept').length;
+  const pending = outcomes.filter((outcome) => outcome === 'pending').length;
   const ended = runtime.now();
   await log.write({ kind: 'shift.ended', id: 'shift:ended', data: { endedAt: new Date(ended).toISOString(), wat: wat(ended),
     durationMs: Math.max(0, Math.round(elapsedClock() - start)), continuous: !log.entries.some(({ kind }) => kind === 'shift.resumed'), passes: index - 1,
-    kept, held: decisions.length - kept } });
+    kept, held: decisions.length - kept - pending, ...(pending > 0 && { pending }) } });
   return runtime.report(directory, id, config.target.forkUrl);
 }

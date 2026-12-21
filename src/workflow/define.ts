@@ -3,10 +3,10 @@ import type { JsonValue } from '@future-agi/omega-core';
 import type { Decision, HoldReason, MutantRef, MutationResult, SonarVerdict, Target } from '../types.ts';
 import { safeJson } from '../log/redact.ts';
 
-export const workflowVersion = 'bw-2';
+export const workflowVersion = 'bw-3';
 export const steps = ['scout', 'baseline', 'prepare', 'write1', 'gate1', 'critic1', 'write2', 'critic2', 'publish', 'sonarCheck', 'release', 'report'] as const;
 export type Step = typeof steps[number];
-export type RunInput = { runId: string; slot: number; drill: boolean; completed: string[] };
+export type RunInput = { runId: string; slot: number; drill: boolean; sonarDrill?: boolean; completed: string[] };
 export type State = {
   input: RunInput;
   target?: Target;
@@ -19,6 +19,7 @@ export type State = {
   sha?: string;
   pushedAt?: string;
   verdict?: SonarVerdict;
+  pullRequest?: import('../tools/github.ts').PullRequest;
   decision?: Decision;
   attempts: number;
 };

@@ -10,33 +10,44 @@ const target = z.object({ file: z.string(), functionName: z.string(), baseSha: z
 const survivor = z.object({ line: count, original: z.string(), replacement: z.string(), caughtByRetry: z.boolean() });
 const coverage = z.object({ source: z.enum(['sonar', 'local-coverage']), main: z.number(), branch: z.number() });
 const status = z.enum(['verified', 'pending', 'failed', 'local']);
-const decision = z.object({ targetId: z.string().optional(), target: target.nullable(), outcome: z.enum(['kept', 'held']),
+const pullRequest = z.object({ number: z.number().int().positive(), url: z.string(), headSha: z.string() });
+const prGate = z.object({ status: status.exclude(['local']), analysisId: z.string().optional(),
+  conditions: z.array(z.object({ metricKey: z.string(), status: z.string(), actualValue: z.string().optional(),
+    errorThreshold: z.string().optional(), comparator: z.string().optional() })) });
+const decision = z.object({ targetId: z.string().optional(), target: target.nullable(), outcome: z.enum(['kept', 'held', 'pending']),
   plain: z.string(), reason: z.string(), before: counts.nullish(), after: counts.nullish(), attempts: count.optional(),
   coverage: coverage.nullish(), sonar: status.nullish(), branch: z.string().nullish(), sha: z.string().nullish(),
-  testFile: z.string().nullish(), firstSurvivors: z.array(survivor).default([]) });
-const recheck = z.object({ status, coverage: coverage.nullable(), detail: z.string() });
+  testFile: z.string().nullish(), firstSurvivors: z.array(survivor).default([]),
+  pullRequest: pullRequest.optional(), prGate: prGate.optional() });
+const recheck = z.object({ status, coverage: coverage.nullable(), detail: z.string(), prGate: prGate.optional() });
 
 type Decision = z.infer<typeof decision>;
 type Recheck = z.infer<typeof recheck>;
 type RecordedDecision = { event: Event; value: Decision };
-type Link = { text: string; href: string | null };
-type Held = { target: string; plain: string; reason: string; base: string };
+type RecordedRecheck = { event: Event; value: Recheck };
+export type Link = { text: string; href: string | null };
+export type Gate = { result: string; conditions: string[] };
+type PullRequestEvidence = { pullRequest?: Link; prGate?: Gate };
+export type Review = PullRequestEvidence & { target: string; plain: string; reason?: string; base: string };
 type Mutant = { line: number; original: string; replacement: string; retry: string };
-export type Kept = {
+export type Kept = PullRequestEvidence & {
   target: string; base: string; selection: string; mutation: string; coverage: string; attempts: string;
   sonar: Link; branch: Link; mutants: Mutant[];
 };
 export const keptColumns = ['Target', 'Base SHA', 'Why Sonar picked it', 'Mutants caught', 'Coverage', 'Tirion attempts', 'Sonar', 'Branch'] as const;
 export type ReportModel = {
   id: string; title: string; timing: [label: string, value: string][];
-  functionsChecked: number; kept: Kept[]; held: Held[]; incomplete: string[]; noTarget: string[];
+  functionsChecked: number; kept: Kept[]; held: Review[]; pending: Review[]; incomplete: string[]; noTarget: string[];
   maintenance: string[]; issues: string[]; footer: [label: string, value: string][]; reproduce: string | null;
 };
 
 const missing = 'Not recorded';
+const githubPr = /^https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/pull\/([1-9]\d*)$/;
 
 export function safeHref(href: string | null): href is string {
-  return href !== null && href === href.trim() &&
+  if (href === null || href !== href.trim()) return false;
+  const pr = githubPr.exec(href);
+  return pr ? pr[2] !== '.' && pr[2] !== '..' :
     /^https:\/\/(?:github\.com\/[\w-]+\/[\w.-]+\/tree\/[\w./-]+|sonarcloud\.io\/dashboard\?id=[%\w.+*-]+&branch=[%\w.+*-]+)$/.test(href);
 }
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short',
@@ -72,14 +83,59 @@ function description(event: Event): string {
   return `${event.ts} · ${context} · ${event.kind}${data.length ? ` — ${data.join('; ')}` : ''}`;
 }
 
-function branchLink(fork: string | null, branch: string | null | undefined): Link {
-  // Match the configured GitHub fork format; never copy a log URL into an href.
+function githubFork(fork: string | null): string | null {
   const github = fork?.match(/^https:\/\/github\.com\/([\w-]+)\/([\w.-]+)$/);
   const repo = github?.[2]?.replace(/\.git$/, '');
+  return github && repo && repo !== '.' && repo !== '..' ? `${github[1]}/${repo}` : null;
+}
+
+function branchLink(fork: string | null, branch: string | null | undefined): Link {
+  const repo = githubFork(fork);
   const parts = branch?.split('/');
-  const href = github && repo && repo !== '.' && repo !== '..' && parts?.every((part) => /^[\w.-]+$/.test(part) && part !== '.' && part !== '..')
-    ? `https://github.com/${github[1]}/${repo}/tree/${parts.join('/')}` : null;
+  const href = repo && parts?.every((part) => /^[\w.-]+$/.test(part) && part !== '.' && part !== '..')
+    ? `https://github.com/${repo}/tree/${parts.join('/')}` : null;
   return { text: branch ?? missing, href };
+}
+
+function pullRequestLink(value: z.infer<typeof pullRequest>, fork: string | null): Link {
+  const repo = githubFork(fork);
+  const match = githubPr.exec(value.url);
+  const href = match && safeHref(value.url) && match[3] === String(value.number) &&
+    (!fork || repo?.toLowerCase() === `${match[1]}/${match[2]}`.toLowerCase()) ? value.url : null;
+  return { text: `PR #${value.number}`, href };
+}
+
+function gateStatus(value: Recheck) {
+  return value.prGate?.status ?? value.status;
+}
+
+function sonarStatus(value: Decision, latest: Recheck | undefined) {
+  return latest ? (value.pullRequest ? gateStatus(latest) : latest.status) : value.prGate?.status ?? value.sonar;
+}
+
+const gateLabels = { verified: 'Verified', pending: 'Pending', failed: 'Failed', local: 'Not recorded (local coverage)' } as const;
+
+function gateEvidence(gate: Decision['prGate'], fallback: Decision['sonar']): Gate {
+  const status = gate?.status ?? fallback;
+  const conditions = (gate?.conditions ?? []).map((condition) => {
+    const comparator = condition.comparator === 'GT' ? '>' : condition.comparator === 'LT' ? '<' : condition.comparator;
+    const evidence = [condition.actualValue === undefined ? null : `actual: ${condition.actualValue}`,
+      condition.errorThreshold === undefined ? null : `error threshold: ${[comparator, condition.errorThreshold].filter(Boolean).join(' ')}`];
+    const detail = evidence.filter(Boolean).join('; ');
+    const label = condition.status === 'OK' ? 'Passed' : condition.status === 'ERROR' ? 'Failed' :
+      condition.status === 'WARN' ? 'Warning' : condition.status === 'NO_VALUE' ? 'Not evaluated' : condition.status;
+    return `${condition.metricKey} — ${label}${detail ? ` (${detail})` : ''}`;
+  });
+  return { result: `Sonar gate: ${status ? gateLabels[status] : missing}`, conditions };
+}
+
+function prEvidence(value: Decision, fork: string | null, latest: Recheck | undefined): PullRequestEvidence {
+  const evidence: PullRequestEvidence = {};
+  if (value.pullRequest) evidence.pullRequest = pullRequestLink(value.pullRequest, fork);
+  if (value.pullRequest || value.prGate || latest?.prGate) {
+    evidence.prGate = gateEvidence(latest ? latest.prGate : value.prGate, latest?.status ?? value.sonar);
+  }
+  return evidence;
 }
 
 function caught(value: Decision['before']): string {
@@ -88,13 +144,13 @@ function caught(value: Decision['before']): string {
 
 const percent = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format;
 
-function keptRow(value: Decision, fork: string | null, project: string | null, latest: Recheck | undefined): Kept {
+function keptRow(value: Decision, fork: string | null, project: string | null, latest: Recheck | undefined, evidence: PullRequestEvidence): Kept {
   const current = latest ? latest.coverage : value.coverage;
-  const sonar = latest?.status ?? value.sonar;
-  const query = project && value.branch && sonar && sonar !== 'local'
+  const sonar = sonarStatus(value, latest);
+  const query = !evidence.prGate && project && value.branch && sonar && sonar !== 'local'
     ? new URLSearchParams({ id: project, branch: value.branch }).toString() : null;
   return {
-    target: targetName(value), base: value.target?.baseSha ?? missing,
+    ...evidence, target: targetName(value), base: value.target?.baseSha ?? missing,
     selection: value.target?.sonar ? `${value.target.sonar.uncoveredLines} uncovered lines; complexity ${value.target.sonar.cognitiveComplexity}` : missing,
     mutation: `${caught(value.before)} → ${caught(value.after)}`,
     coverage: current ? `${percent(current.main)}% → ${percent(current.branch)}% (${current.source})` : missing,
@@ -160,12 +216,22 @@ export async function collectReport(directory: string, id: string, forkUrl?: str
   const fork = string(metadata?.forkUrl) ?? forkUrl ?? null;
   const project = string(metadata?.targetSonarProjectKey) ?? string(metadata?.sonarProjectKey);
   const decisions = new Map<string, RecordedDecision>();
-  const rechecks = new Map<string, { event: Event; value: Recheck }>();
+  const rechecks = new Map<string, RecordedRecheck[]>();
+  const opened = new Map<string, z.infer<typeof pullRequest>>();
   const noTarget: string[] = [];
   const observed = new Set<string>();
   const maintenance: string[] = [];
   const issues: string[] = [];
-  const pending = new Map<string, Event>();
+  const pendingSonar = new Map<string, Event>();
+
+  function recordRecheck(event: Event, targetId: string | undefined) {
+    maintenance.push(description(event));
+    const parsed = recheck.safeParse(event.data);
+    if (!targetId || !parsed.success) return;
+    const history = rechecks.get(targetId) ?? [];
+    history.push({ event, value: parsed.data });
+    rechecks.set(targetId, history);
+  }
 
   for (const event of events) {
     const { kind } = event;
@@ -181,44 +247,84 @@ export async function collectReport(directory: string, id: string, forkUrl?: str
         if (!prior || (prior.run === event.run && event.seq > prior.seq)) decisions.set(targetId, { event, value: parsed.data });
       }
     } else if (kind === 'sonar.rechecked') {
-      maintenance.push(description(event));
-      const parsed = recheck.safeParse(event.data);
-      if (targetId && parsed.success) rechecks.set(targetId, { event, value: parsed.data });
+      recordRecheck(event, targetId);
+    } else if (kind === 'pull_request.opened' && targetId) {
+      const parsed = pullRequest.safeParse(event.data?.pullRequest);
+      if (parsed.success) opened.set(targetId, parsed.data);
+      else observed.add(targetId);
     } else if (kind.startsWith('maintenance.')) {
       maintenance.push(description(event));
       const alert = maintenanceAlert(event);
       if (alert) issues.push(alert);
     } else {
       if (event.target) observed.add(event.target);
-      if (kind === 'sonar.pending' && targetId) pending.set(targetId, event);
+      if (kind === 'sonar.pending' && targetId) pendingSonar.set(targetId, event);
       if (isIssue(kind)) issues.push(description(event));
     }
   }
 
+  if (parentShift) {
+    // Shift maintenance records PR verdicts outside the selected pass log. Only
+    // include rechecks for this pass's pending PRs; keep legacy pass filtering.
+    for (const event of all) {
+      if (event.kind !== 'sonar.rechecked' || event.shift !== parentShift || event.run === run) continue;
+      const targetId = string(event.data?.targetId) ?? event.target;
+      const original = targetId ? decisions.get(targetId)?.value : undefined;
+      if (original?.pullRequest && original.outcome === 'pending') recordRecheck(event, targetId);
+    }
+  }
+
   const kept: Kept[] = [];
-  const held: Held[] = [];
+  const held: Review[] = [];
+  const pending: Review[] = [];
   const bases = new Set<string>();
   let command: string | null = null;
   for (const [targetId, { event, value }] of decisions) {
-    const recorded = rechecks.get(targetId);
-    const latest = value.sonar === 'pending' && recorded && Date.parse(recorded.event.ts) >= Date.parse(event.ts) ? recorded.value : undefined;
-    if (value.outcome === 'kept') {
-      kept.push(keptRow(value, fork, project, latest));
+    const history = rechecks.get(targetId) ?? [];
+    const recorded = history.at(-1);
+    let outcome = value.outcome;
+    let latest: Recheck | undefined;
+    if (value.pullRequest && outcome === 'pending') {
+      const applicable = history.filter(({ event: check, value }) => gateStatus(value) !== 'local' &&
+        Date.parse(check.ts) >= Date.parse(event.ts) && (check.run !== event.run || check.seq > event.seq))
+        .sort((a, b) => compare(a.event, b.event));
+      // A later queued result must not undo a completed check for this decision.
+      const terminal = applicable.findLast(({ value }) => ['verified', 'failed'].includes(gateStatus(value)));
+      latest = (terminal ?? applicable.at(-1))?.value;
+      if (terminal) outcome = gateStatus(terminal.value) === 'verified' ? 'kept' : 'held';
+    } else if (!value.pullRequest && value.sonar === 'pending' && recorded && Date.parse(recorded.event.ts) >= Date.parse(event.ts)) {
+      latest = recorded.value;
+    }
+    const evidence = prEvidence(value, fork, latest);
+    if (outcome === 'kept') {
+      kept.push(keptRow(value, fork, project, latest, evidence));
       command ??= reproduce(value);
     } else {
-      held.push({ target: targetName(value), plain: value.plain, reason: value.reason, base: value.target?.baseSha ?? missing });
+      const recheckFailed = outcome === 'held' && value.outcome === 'pending';
+      const row = { ...evidence, target: targetName(value), base: value.target?.baseSha ?? missing,
+        plain: recheckFailed ? latest?.detail || 'Held after the Sonar gate failed.' : value.plain,
+        reason: recheckFailed ? 'sonar_gate_failed' : value.reason };
+      (outcome === 'held' ? held : pending).push(row);
     }
     if (value.target?.baseSha) bases.add(value.target.baseSha);
-    if ((latest?.status ?? value.sonar) === 'pending') {
+    const sonar = sonarStatus(value, latest);
+    if (sonar === 'pending') {
       issues.push(`${targetName(value)} — Sonar pending${latest?.detail ? `: ${latest.detail}` : ''}`);
-    } else if (latest?.status === 'failed') {
+    } else if (latest && sonar === 'failed') {
       issues.push(`${targetName(value)} — Sonar recheck failed${latest.detail ? `: ${latest.detail}` : ''}`);
     }
-    pending.delete(targetId);
+    pendingSonar.delete(targetId);
+    observed.delete(targetId);
+    opened.delete(targetId);
+  }
+  for (const [targetId, value] of opened) {
+    const latest = rechecks.get(targetId)?.at(-1)?.value;
+    pending.push({ target: targetId, plain: 'Pull request opened; no decision was recorded.', base: missing,
+      pullRequest: pullRequestLink(value, fork), prGate: gateEvidence(latest?.prGate, latest?.status) });
     observed.delete(targetId);
   }
-  for (const [targetId, event] of pending) {
-    const current = rechecks.get(targetId);
+  for (const [targetId, event] of pendingSonar) {
+    const current = rechecks.get(targetId)?.at(-1);
     if (!current || current.value.status === 'pending' || current.value.status === 'failed') issues.push(description(current?.event ?? event));
   }
   const instant = date(startedAt);
@@ -233,7 +339,7 @@ export async function collectReport(directory: string, id: string, forkUrl?: str
   }
   return {
     id: run, title: instant ? `Noctis · night of ${dateFormat.format(instant)}` : 'Noctis · Morning Report', timing,
-    functionsChecked: kept.length + held.length + observed.size, kept, held,
+    functionsChecked: kept.length + held.length + pending.length + observed.size, kept, held, pending,
     incomplete: [...observed], noTarget, maintenance, issues, reproduce: command,
     footer: [ ['Noctis main gate', string(metadata?.gateStatus) ?? missing], ['Gate SHA', string(metadata?.gateSha) ?? missing],
       ['Workflow version', string(metadata?.workflowVersion) ?? missing], ['Tirion version', string(metadata?.tirionVersion) ?? missing],

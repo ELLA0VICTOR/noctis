@@ -4,8 +4,10 @@ import { reporterSchema } from './schemas.ts';
 
 export function plainDecision(decision: Pick<Decision, 'before' | 'after' | 'outcome' | 'reason'>) {
   const { before, after, outcome, reason } = decision;
+  const label = reason === 'sonar_gate_passed' ? 'Ready to merge, Sonar-verified'
+    : outcome === 'pending' ? 'Pending Sonar gate' : outcome === 'kept' ? 'Kept' : 'Held';
   return before && after
-    ? `${outcome === 'kept' ? 'Kept' : 'Held'}: caught ${before.killed + before.timeout}/${before.eligible} before and ${after.killed + after.timeout}/${after.eligible} after (${reason}).`
+    ? `${label}: caught ${before.killed + before.timeout}/${before.eligible} before and ${after.killed + after.timeout}/${after.eligible} after (${reason}).`
     : `Held for daylight (${reason}).`;
 }
 

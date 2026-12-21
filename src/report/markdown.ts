@@ -1,4 +1,4 @@
-import { keptColumns, safeHref, type ReportModel } from './model.ts';
+import { keptColumns, safeHref, type Gate, type Link, type ReportModel, type Review } from './model.ts';
 
 function text(value: string | number): string {
   return String(value).replace(/[\s\p{Cc}]/gu, ' ')
@@ -7,7 +7,7 @@ function text(value: string | number): string {
     .replace(/:(?=\/\/)/g, '&#58;').replace(/\b(www)\./gi, '$1&#46;').replace(/@/g, '&#64;');
 }
 
-function link({ text: label, href }: ReportModel['kept'][number]['sonar']): string {
+function link({ text: label, href }: Link): string {
   return safeHref(href) ? `[${text(label)}](<${href}>)` : text(label);
 }
 
@@ -19,10 +19,29 @@ function section(title: string, items: string[], empty: string): string[] {
   return [`## ${title}`, '', ...(items.length ? items.map((item) => `- ${text(item)}`) : [empty]), ''];
 }
 
+function gate(evidence: Gate): string {
+  return [evidence.result, ...evidence.conditions].map(text).join(' · ');
+}
+
+function reviews(title: string, rows: Review[], empty: string): string[] {
+  if (!rows.length) return section(title, [], empty);
+  return [`## ${title}`, '', ...rows.map((row) => {
+    const summary = `${row.target} — ${row.plain}${row.reason === undefined ? '' : ` [${row.reason}]`} · Base SHA: ${row.base}`;
+    return `- ${text(summary)}${row.pullRequest ? ` · ${link(row.pullRequest)}` : ''}${row.prGate ? ` · ${gate(row.prGate)}` : ''}`;
+  }), ''];
+}
+
 export function renderMarkdown(report: ReportModel): string {
+  const showPullRequests = report.kept.some((row) => row.pullRequest);
+  const columns = showPullRequests ? [...keptColumns, 'Pull request'] : keptColumns;
   const kept = report.kept.length ? [
-    `| ${keptColumns.join(' | ')} |`, `| ${keptColumns.map(() => '---').join(' | ')} |`,
-    ...report.kept.map((row) => `| ${[row.target, row.base, row.selection, row.mutation, row.coverage, row.attempts].map(text).join(' | ')} | ${link(row.sonar)} | ${link(row.branch)} |`),
+    `| ${columns.join(' | ')} |`, `| ${columns.map(() => '---').join(' | ')} |`,
+    ...report.kept.map((row) => {
+      const cells = [...[row.target, row.base, row.selection, row.mutation, row.coverage, row.attempts].map(text),
+        row.prGate ? gate(row.prGate) : link(row.sonar), link(row.branch)];
+      if (showPullRequests) cells.push(row.pullRequest ? link(row.pullRequest) : '—');
+      return `| ${cells.join(' | ')} |`;
+    }),
     '',
     ...report.kept.flatMap((row) => row.mutants.length ? [
       `**First missed mutants — ${text(row.target)}**`, '',
@@ -32,9 +51,10 @@ export function renderMarkdown(report: ReportModel): string {
   return [
     `# ${text(report.title)}`, '', ...pairs(report.timing), '',
     ...pairs([['Functions checked', String(report.functionsChecked)], ['Tests kept', String(report.kept.length)],
-      ['Held for daylight', String(report.held.length)]]), '',
+      ['Held for daylight', String(report.held.length)], ['Pending', String(report.pending.length)]]), '',
     '## Kept', '', ...kept,
-    ...section('Held for daylight', report.held.map((row) => `${row.target} — ${row.plain} [${row.reason}] · Base SHA: ${row.base}`), 'No targets held.'),
+    ...reviews('Held for daylight', report.held, 'No targets held.'),
+    ...reviews('Pending', report.pending, 'No targets pending.'),
     ...(report.incomplete.length ? section('Targets without a recorded decision', report.incomplete, '') : []),
     ...(report.noTarget.length ? section('Passes without a target', report.noTarget, '') : []),
     ...(report.maintenance.length ? section('Maintenance', report.maintenance, '') : []),

@@ -95,6 +95,7 @@ it('reports a resumed shift with distinct targets, failed passes, maintenance an
     - **Functions checked:** 3
     - **Tests kept:** 1
     - **Held for daylight:** 1
+    - **Pending:** 0
 
     ## Kept
 
@@ -152,6 +153,87 @@ it('preserves unresolved, failed and local coverage evidence without fabricating
   expect(report.issues).toContain('src/range.ts › parseRange — Sonar pending: Still queued');
   expect(report.issues).toContain('2026-12-21T23:10:00.000Z · p01 / orphan · sonar.pending');
   expect(report.issues.join('\n')).not.toContain('old');
+});
+
+function pull(number: number, url = `https://github.com/noctis/fixture/pull/${number}`) {
+  return { number, url, headSha: 'abc1234' };
+}
+
+it('reports PR gate evidence and moves only pending PR decisions on terminal rechecks', async () => {
+  const verifying = { status: 'pending', conditions: [] };
+  const passed = { status: 'verified', analysisId: 'analysis-green', conditions: [
+    { metricKey: 'new_duplicated_lines_density', status: 'OK', actualValue: '0.2', errorThreshold: '3', comparator: 'GT' },
+  ] };
+  const failed = { status: 'failed', conditions: [
+    { metricKey: 'new_coverage', status: 'ERROR', actualValue: '71.1', errorThreshold: '80', comparator: 'LT' },
+  ] };
+  function prDecision(id: string, number: number, extra: Event['data'] = {}) {
+    return kept(id, { target: { file: `src/${id}.ts`, functionName: id }, outcome: 'pending',
+      plain: 'Waiting for Sonar.', reason: 'sonar_gate_pending', pullRequest: pull(number), prGate: verifying, ...extra });
+  }
+  await log('shift', [
+    ['22:00', 'shift.started'], ['22:01', 'shift.metadata', metadata],
+    ['22:02', 'sonar.rechecked', { status: 'verified', coverage: null, detail: 'Before decision', prGate: passed }, 'waiting'],
+    ['22:08', 'sonar.rechecked', { status: 'pending', coverage: null, detail: 'Still queued',
+      prGate: { ...verifying, conditions: [{ metricKey: 'new_security_rating', status: 'NO_VALUE' }] } }, 'waiting'],
+    ['22:09', 'sonar.rechecked', { status: 'verified', coverage: null, detail: 'Gate passed', prGate: passed }, 'green'],
+    ['22:10', 'sonar.rechecked', { status: 'failed', coverage: null, detail: 'Quality gate rejected this PR', prGate: failed }, 'red'],
+    ['22:11', 'sonar.rechecked', { status: 'pending', coverage: null, detail: 'Another check queued', prGate: verifying }, 'green'],
+    ['22:12', 'sonar.rechecked', { status: 'verified', coverage: null, detail: 'A later check passed', prGate: passed }, 'already-held'],
+    ['22:13', 'sonar.rechecked', { status: 'verified', coverage: null, detail: 'Legacy recheck without PR gate data' }, 'legacy-check'],
+    ['22:14', 'sonar.rechecked', { status: 'verified', coverage: null, detail: 'No PR was opened' }, 'without-pr'],
+  ]);
+  await log('p01', [
+    ['22:03', 'decision', prDecision('waiting', 11)], ['22:04', 'decision', prDecision('green', 12)],
+    ['22:05', 'decision', prDecision('red', 13)], ['22:06', 'decision', prDecision('already-held', 14,
+      { outcome: 'held', plain: 'Held: Sonar gate failed.', reason: 'sonar_gate_failed', prGate: failed })],
+    ['22:06', 'decision', prDecision('legacy-check', 16)],
+    ['22:07', 'pull_request.opened', { pullRequest: pull(15) }, 'only-opened'],
+    ['22:07', 'decision', kept('without-pr', { outcome: 'pending' })],
+  ]);
+  const report = await collectReport(directory, shift);
+  expect(report.functionsChecked).toBe(7);
+  expect(report.incomplete).toEqual([]);
+  expect(report.kept.map((row) => row.pullRequest?.text)).toEqual(['PR #12', 'PR #16']);
+  expect(report.held.map((row) => row.pullRequest?.text)).toEqual(['PR #13', 'PR #14']);
+  expect(report.pending.map((row) => row.pullRequest?.text)).toEqual(['PR #11', undefined, 'PR #15']);
+  expect(report.held[0]).toMatchObject({ plain: 'Quality gate rejected this PR', reason: 'sonar_gate_failed' });
+  expect(report.issues.join('\n')).not.toContain('green — Sonar pending');
+  for (const output of [renderHtml(report), renderMarkdown(report)]) {
+    for (const content of ['Sonar gate: Verified', 'Sonar gate: Failed', 'Sonar gate: Pending', 'Sonar gate: Not recorded',
+      'actual: 0.2', 'error threshold: &#62; 3', 'actual: 71.1', 'error threshold: &#60; 80',
+      'Not evaluated', 'Pull request opened; no decision was recorded.']) {
+      expect(output).toContain(content);
+    }
+    for (const number of [11, 12, 13, 14, 15, 16]) expect(output).toContain(pull(number).url);
+  }
+  expect(renderMarkdown(report)).toContain('- **Pending:** 3');
+  expect(renderHtml(report)).toContain('<dt>Pending</dt><dd>3</dd>');
+  const pass = await collectReport(directory, shift, undefined, 'p01');
+  expect(pass.kept.map((row) => row.target)).toEqual(['src/green.ts › green', 'src/legacy-check.ts › legacy-check']);
+});
+
+it('only links canonical PR URLs in the target fork and escapes gate evidence in both formats', async () => {
+  const crafted = '<script> | [external](https://evil.invalid) www.evil.invalid\n# title';
+  const urls = ['https://evil.invalid/noctis/fixture/pull/1', 'https://github.com.evil.invalid/noctis/fixture/pull/2',
+    'https://github.com/other/fixture/pull/3', 'https://github.com/noctis/fixture/pull/42',
+    'https://github.com/noctis/fixture/pull/5?redirect=https://evil.invalid'];
+  await log('solo', [
+    ['22:00', 'pass.started'], ['22:01', 'shift.metadata', metadata],
+    ...urls.map((url, index): Line => ['22:02', 'decision', kept(`unsafe-${index}`, {
+      outcome: 'pending', branch: null, pullRequest: pull(index + 1, url), prGate: { status: 'pending', conditions: [
+        { metricKey: crafted, status: 'ERROR', actualValue: crafted },
+      ] },
+    })]),
+  ], 'solo');
+  const report = await collectReport(directory, 'solo');
+  expect(report.pending.map((row) => row.pullRequest?.href)).toEqual(urls.map(() => null));
+  const html = renderHtml(report);
+  const markdown = renderMarkdown(report);
+  expect(html).not.toMatch(/href=|<script/i);
+  expect(markdown).not.toMatch(/<script|\]\(https:\/\/evil|www\.evil|^# title/m);
+  expect(html).toContain('&#60;script&#62;');
+  expect(markdown).toContain('&#60;script&#62; &#124;');
 });
 
 it('escapes report metadata, table cells, mutants, errors and Markdown autolinks', async () => {

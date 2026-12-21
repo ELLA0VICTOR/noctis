@@ -44,6 +44,11 @@ export async function doctor(root: string, config: Config): Promise<Probe[]> {
       if (!process.env.GEMINI_API_KEY?.trim()) throw Error('GEMINI_API_KEY is missing');
       return 'Free-tier key present (not printed)';
     }),
+    ...(config.publish.sonarPullRequests ? [check('GitHub PR access', async () => {
+      const result = await runProcess('gh', ['auth', 'status', '--hostname', 'github.com'], { cwd: root, timeoutMs: 20_000 });
+      if (result.exitCode) throw Error('Sign in to GitHub with gh auth login before enabling Sonar PR gating');
+      return 'GitHub CLI authentication available';
+    })] : []),
     check('Sonar', async () => {
       const token = process.env.SONAR_TOKEN?.trim();
       if (!token) throw Error('SONAR_TOKEN is missing');

@@ -63,21 +63,30 @@ export type TirionAttempt = {
 };
 
 export type Coverage = { source: 'sonar' | 'local-coverage'; main: number; branch: number };
+export type PullRequestGate = {
+  status: 'pending' | 'verified' | 'failed';
+  analysisId?: string | undefined;
+  conditions: { metricKey: string; status: string; actualValue?: string | undefined; errorThreshold?: string | undefined; comparator?: string | undefined }[];
+};
+
 export type SonarVerdict = {
   status: 'verified' | 'pending' | 'failed' | 'local';
   coverage: Coverage | null;
   detail: string;
+  prGate?: PullRequestGate;
 };
 
 export type HoldReason = 'declined_by_scout' | 'baseline_failed' | 'tests_flaky' | 'tests_fail'
   | 'allowlist_violation' | 'no_improvement' | 'tirion_failed' | 'tirion_unavailable' | 'stryker_timeout'
-  | 'outcome_unknown_after_crash' | 'sonar_failed' | 'publish_failed' | 'model_rate_limited';
+  | 'outcome_unknown_after_crash' | 'sonar_failed' | 'sonar_gate_failed' | 'publish_failed' | 'model_rate_limited';
 
 export type Decision = {
   targetId: string;
   target: Target | null;
-  outcome: 'kept' | 'held';
-  reason: HoldReason | 'improved';
+  outcome: 'kept' | 'held' | 'pending';
+  reason: HoldReason | 'improved' | 'sonar_gate_passed' | 'sonar_gate_pending';
+  pullRequest?: import('./tools/github.ts').PullRequest;
+  prGate?: PullRequestGate;
   plain: string;
   before: Counts | null;
   after: Counts | null;

@@ -85,9 +85,52 @@ async function fixture(publish: Config['publish'] = { pushBranches: true, sonarB
   vi.mocked(remoteSha).mockResolvedValue(null);
   vi.mocked(runTirion).mockImplementation(async ({ briefPath }) => ({ briefPath, tirionExit: 0, sessionId: 'fixture-session',
     filesChanged: [testFile], summary: 'Added a boundary test', status: 'completed' }));
-  const services = { config, root, log, ledger, sonar, ask, done: new Set<string>() };
-  return { ...services, actions: makeActions(services), mainGate, measures, issues, verify, roles, agentInput };
+  const pulls = { find: vi.fn<import('../src/tools/github.ts').GitHubPulls['find']>().mockResolvedValue(null),
+    open: vi.fn<import('../src/tools/github.ts').GitHubPulls['open']>() };
+  const verifyPull = vi.spyOn(sonar, 'verifyPullRequest').mockRejectedValue(Error('Missing fixture PR gate'));
+  const services = { config, root, log, ledger, sonar, ask, done: new Set<string>(), pulls };
+  return { ...services, actions: makeActions(services), mainGate, measures, issues, verify, verifyPull, roles, agentInput };
 }
+
+describe('PR gate workflow', () => {
+  const sha = 'a'.repeat(40);
+  const pullRequest = { number: 17, url: 'https://github.com/example/project/pull/17', headSha: sha };
+
+  it.each([['verified', 'kept', 'sonar_gate_passed'], ['failed', 'held', 'sonar_gate_failed'],
+    ['pending', 'pending', 'sonar_gate_pending']] as const)('opens one PR and records %s as %s', async (status, outcome, reason) => {
+    const f = await fixture({ pushBranches: true, sonarBranchAnalysis: false, sonarPullRequests: true });
+    f.pulls.open.mockResolvedValue(pullRequest);
+    const prepared = { ...publishable(), sha };
+    const published = await f.actions.publish(prepared);
+    expect(published.pullRequest).toEqual(pullRequest);
+    expect(f.pulls.open).toHaveBeenCalledExactlyOnceWith('noctis/t-fixture', 'main', sha, 'Add mutation-tested coverage for clamp',
+      expect.stringContaining('Stryker function: 1/4 killed'));
+    expect(f.pulls.open.mock.calls[0]?.[4]).toContain('`fixture`');
+    expect(localCoverage).not.toHaveBeenCalled();
+    f.pulls.find.mockResolvedValue(pullRequest);
+    f.verifyPull.mockResolvedValue({ status, coverage: null, detail: 'fixture',
+      prGate: { status, conditions: status === 'failed' ? [{ metricKey: 'new_coverage', status: 'ERROR', actualValue: '20', errorThreshold: '80' }] : [] } });
+    const checked = await f.actions.sonarCheck(published);
+    expect(checked.verdict?.prGate?.status).toBe(status);
+    expect(await f.actions.release(checked)).toMatchObject({ decision: { outcome, reason, pullRequest } });
+    expect(f.log.entries.filter(({ kind }) => kind === 'pull_request.opened')).toHaveLength(1);
+    expect(f.verify).not.toHaveBeenCalled();
+  });
+
+  it('reconciles a PR created just before a lost response and does not POST a second time', async () => {
+    const f = await fixture({ pushBranches: true, sonarBranchAnalysis: false, sonarPullRequests: true });
+    const prepared = { ...publishable(), sha };
+    f.pulls.open.mockRejectedValue(Error('lost response'));
+    await expect(f.actions.publish(prepared)).resolves.toMatchObject({ failure: 'publish_failed' });
+    expect(f.ledger.get(`${target.key}:pull`)?.status).toBe('started');
+    vi.mocked(remoteSha).mockResolvedValue(sha);
+    f.pulls.find.mockResolvedValue(pullRequest);
+    await expect(f.actions.publish(prepared)).resolves.toMatchObject({ pullRequest });
+    expect(f.pulls.open).toHaveBeenCalledTimes(1);
+    expect(pushBranch).toHaveBeenCalledTimes(1);
+    expect(f.ledger.get(`${target.key}:pull`)?.status).toBe('done');
+  });
+});
 
 describe('real Omega target workflow with fake target tools', () => {
   it.each(['verified', 'pending'] as const)('threads baseline, two writes, gates and %s Sonar evidence into the report', async (status) => {

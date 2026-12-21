@@ -74,6 +74,22 @@ it('rechecks exact pending evidence and retests the registered kept worktree onl
   expect(log.entries.at(-1)).toMatchObject({ kind: 'maintenance.tests', data: { result: 'tests_flaky' } });
 });
 
+it('rechecks a pending PR at its exact head on a later pass, then uses the terminal ledger result', async () => {
+  const log = await openEventLog(eventPath(root, plan.shift, plan.id), plan.shift, plan.id);
+  const branch = `noctis/${targetId}`;
+  const pullRequest = { number: 11, headSha: sha, url: 'https://github.com/ELLA0VICTOR/vpype-js/pull/11' };
+  await log.write({ kind: 'decision', target: targetId, data: { targetId, target, outcome: 'pending', sonar: 'pending', testFile: 'test/a.noctis.test.ts', branch, sha, pullRequest } });
+  const verifyPullRequest = vi.fn<SonarClient['verifyPullRequest']>().mockResolvedValue({ status: 'verified', coverage: null,
+    detail: 'fixture scan', prGate: { status: 'verified', analysisId: 'analysis', conditions: [] } });
+  const sonar = { verifyPullRequest } as unknown as SonarClient;
+  const pulls = { find: vi.fn().mockResolvedValue(pullRequest), open: vi.fn() };
+  expect(await maintain(root, config, sonar, log.entries, log, false, pulls)).toEqual({ rechecked: 1, reran: 0 });
+  expect(verifyPullRequest).toHaveBeenCalledExactlyOnceWith({ project: config.target.sonarProjectKey, pullRequest: 11, sha, waitMs: 0 });
+  expect(log.entries.at(-1)).toMatchObject({ kind: 'sonar.rechecked', data: { prGate: { status: 'verified' } } });
+  expect(await maintain(root, config, sonar, log.entries, log, false, pulls)).toEqual({ rechecked: 0, reran: 0 });
+  expect(pulls.open).not.toHaveBeenCalled();
+});
+
 it('cleans only held, registered worktrees and logs a mismatched owner rather than removing it', async () => {
   const log = await openEventLog(eventPath(root, plan.shift, plan.id), plan.shift, plan.id);
   const branch = `noctis/${targetId}`;

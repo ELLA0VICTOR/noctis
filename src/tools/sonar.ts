@@ -19,7 +19,22 @@ const issuesResult = z.object({ paging: z.object({ total: count }) });
 const analysisPage = z.object({
   analyses: z.array(z.object({ key: z.string().min(1), revision: z.string().min(1).optional(), date: z.string() })),
 });
-const gateResult = z.object({ projectStatus: z.object({ status: z.enum(['OK', 'WARN', 'ERROR', 'NONE']) }) });
+const gateStatus = z.enum(['OK', 'WARN', 'ERROR', 'NONE']);
+const gateResult = z.object({ projectStatus: z.object({ status: gateStatus }) });
+const prList = z.object({ pullRequests: z.array(z.object({
+  key: z.string(), commit: z.object({ sha: z.string().optional() }).nullish(), analysisDate: z.string().nullish(),
+  pullRequestUuidV1: z.string().nullish(), status: z.object({ qualityGateStatus: z.string().nullish() }).nullish(),
+})) });
+const ceActivity = z.object({ tasks: z.array(z.object({
+  componentId: z.string().optional(), pullRequest: z.string().optional(), status: z.string(),
+  analysisId: z.string().min(1).nullish(), submittedAt: z.string().nullish(), executedAt: z.string().nullish(),
+})) });
+const prGateResult = z.object({ projectStatus: z.object({ status: gateStatus, conditions: z.array(z.object({
+  metricKey: z.string(), status: z.string(), actualValue: z.string().optional(),
+  errorThreshold: z.string().optional(), comparator: z.string().optional(),
+})).default([]) }) });
+
+type PullRequestVerification = { project: string; pullRequest: number; sha: string; waitMs: number };
 
 type BranchVerification = {
   project: string;
@@ -46,6 +61,10 @@ function metric(measures: z.infer<typeof measureList>, name: string): number | u
   if (!value?.trim()) return undefined;
   const numeric = Number(value);
   return Number.isFinite(numeric) && numeric >= 0 ? numeric : undefined;
+}
+
+function prPending(detail: string): SonarVerdict {
+  return { status: 'pending', coverage: null, detail, prGate: { status: 'pending', conditions: [] } };
 }
 
 export class SonarClient {
@@ -160,6 +179,104 @@ export class SonarClient {
       if (error instanceof SonarError && error.status === 404) return undefined;
       throw error;
     }
+  }
+
+  async #readPullRequest(project: string, pullRequest: string, deadline: AbortSignal) {
+    const { pullRequests } = await this.#get('project_pull_requests/list', { project }, prList, deadline);
+    return pullRequests.find(pr => pr.key === pullRequest);
+  }
+
+  async #currentPullRequestTasks(project: string, deadline: AbortSignal) {
+    try {
+      // On SonarCloud, using the PR UUID as componentId returns no tasks. Query
+      // the project key and then identify the PR by BOTH its UUID and number.
+      return (await this.#get('ce/activity', { component: project, onlyCurrents: 'true' }, ceActivity, deadline)).tasks;
+    } catch (error) {
+      // Some projects/accounts don't expose CE activity. An unavailable query
+      // shape is different from a transport outage, which must stay pending.
+      if (error instanceof SonarError && (error.status === 400 || error.status === 403 || error.status === 404 ||
+          error.message === 'Sonar ce/activity: unexpected response')) return [];
+      throw error;
+    }
+  }
+
+  async #probePullRequest(input: PullRequestVerification, deadline: AbortSignal): Promise<SonarVerdict> {
+    const { project, sha } = input;
+    const pullRequest = String(input.pullRequest);
+    const first = await this.#readPullRequest(project, pullRequest, deadline);
+    if (!first) return prPending('No Sonar analysis for this pull request yet');
+    if (first.commit?.sha !== sha) return prPending('Sonar does not show an analysis for the exact pull-request head yet');
+    const analysisTime = Date.parse(first.analysisDate ?? '');
+    if (!Number.isFinite(analysisTime)) return prPending('Missing current Sonar pull-request analysis date');
+    if (first.status?.qualityGateStatus === 'NONE') return prPending('Sonar has not reported a quality gate for this pull-request analysis yet');
+
+    let analysisId: string | undefined;
+    if (first.pullRequestUuidV1) {
+      const tasks = (await this.#currentPullRequestTasks(project, deadline)).filter(task =>
+        task.componentId === first.pullRequestUuidV1 && task.pullRequest === pullRequest);
+      const task = tasks[0];
+      if (task) {
+        const executedAt = Date.parse(task.executedAt ?? '');
+        const submittedAt = Date.parse(task.submittedAt ?? '');
+        if (tasks.length !== 1 || task.status !== 'SUCCESS' || !task.analysisId ||
+            !Number.isFinite(executedAt) || executedAt < analysisTime || (task.submittedAt != null &&
+              (!Number.isFinite(submittedAt) || submittedAt < analysisTime))) {
+          return prPending('Sonar does not show a completed CE task for the current pull-request analysis yet');
+        }
+        analysisId = task.analysisId;
+      }
+    }
+
+    // When no exact CE task is exposed, use the PR-scoped gate, never the
+    // project/branch gate. Both paths must agree with a second PR list read.
+    const { projectStatus: gate } = await this.#get('qualitygates/project_status',
+      analysisId ? { analysisId } : { projectKey: project, pullRequest }, prGateResult, deadline);
+    if (gate.status === 'NONE') return prPending('Sonar has not reported a quality gate for this pull-request analysis yet');
+    const current = await this.#readPullRequest(project, pullRequest, deadline);
+    if (!current || current.commit?.sha !== sha || current.analysisDate !== first.analysisDate ||
+        current.pullRequestUuidV1 !== first.pullRequestUuidV1) {
+      return prPending('Sonar pull-request analysis changed while reading the quality gate');
+    }
+    if ([first, current].some(pr => pr.status?.qualityGateStatus != null && pr.status.qualityGateStatus !== gate.status)) {
+      return prPending('Sonar returned inconsistent quality gate statuses for the current pull-request analysis');
+    }
+    const conditions = gate.conditions.map(({ metricKey, status, actualValue, errorThreshold, comparator }) => ({
+      metricKey, status, ...(actualValue === undefined ? {} : { actualValue }),
+      ...(errorThreshold === undefined ? {} : { errorThreshold }), ...(comparator === undefined ? {} : { comparator }),
+    }));
+    const status = gate.status === 'OK' ? 'verified' : 'failed';
+    return { status, coverage: null, detail: `Sonar pull-request quality gate is ${gate.status} for the exact head`,
+      prGate: { status, ...(analysisId === undefined ? {} : { analysisId }), conditions } };
+  }
+
+  async verifyPullRequest(input: PullRequestVerification): Promise<SonarVerdict> {
+    const { waitMs, project, pullRequest, sha } = input;
+    if (!project.trim() || !Number.isSafeInteger(pullRequest) || pullRequest < 1 || !sha.trim() ||
+        !Number.isSafeInteger(waitMs) || waitMs < 0 || waitMs > 2 ** 31 - 1) {
+      return prPending('Invalid Sonar pull-request verification inputs');
+    }
+    const budget = new AbortController();
+    const deadline = budget.signal;
+    const timer = waitMs > 0 ? setTimeout(() => budget.abort(), waitMs) : undefined;
+    let pending = prPending('Waiting for a Sonar quality gate at the exact pull-request head');
+    try {
+      do {
+        try {
+          pending = await this.#probePullRequest(input, deadline);
+        } catch (error) {
+          if (!(error instanceof SonarError) || error.status !== 404) throw error;
+          pending = prPending(error.message);
+        }
+        deadline.throwIfAborted();
+        if (pending.status !== 'pending' || waitMs === 0) return pending;
+        await sleep(pollIntervalMs, undefined, { signal: deadline });
+      } while (!deadline.aborted);
+    } catch (error) {
+      if (!deadline.aborted) return prPending(error instanceof SonarError ? error.message : 'Sonar pull-request verification unavailable');
+    } finally {
+      clearTimeout(timer);
+    }
+    return prPending(`Sonar pull-request verification timed out: ${pending.detail}`);
   }
 
   async verifyBranch(input: BranchVerification): Promise<SonarVerdict> {

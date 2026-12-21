@@ -12,25 +12,28 @@ import type { EventLog } from '../log/events.ts';
 import { safeError } from '../log/redact.ts';
 import { testPathFor } from '../tools/allowlist.ts';
 import { checkDiff, ensureWorktree, getBase, git, syncRankingCheckout } from '../tools/git.ts';
+import { GitHubPulls } from '../tools/github.ts';
 import { SonarClient } from '../tools/sonar.ts';
 import { installTarget, prepareStryker, runStryker, StrykerTimeoutError } from '../tools/stryker.ts';
 import { localCoverage, runTests } from '../tools/tests.ts';
 import type { HoldReason, Target } from '../types.ts';
 import type { Actions, State, Step } from './define.ts';
 import type { Ledger } from './ledger.ts';
+import { openPullOnce, waitForPull, type Pulls } from './pr-effects.ts';
 import { publishIdempotently, writeIdempotently } from './reconcile.ts';
 
-export type Services = { config: Config; log: EventLog; ledger: Ledger; root: string; sonar: SonarClient; ask: Ask; done: Set<string>; tirionPauseUntil?: number };
+export type Services = { config: Config; log: EventLog; ledger: Ledger; root: string; sonar: SonarClient; ask: Ask; done: Set<string>; tirionPauseUntil?: number; pulls?: Pulls };
 
 export function liveServices(config: Config, log: EventLog, ledger: Ledger, root: string, eventDirectory: string, done: Set<string>): Services {
   const sonar = process.env.SONAR_TOKEN?.trim();
   const gemini = process.env.GEMINI_API_KEY?.trim();
   if (!sonar || !gemini) throw Error('SONAR_TOKEN and GEMINI_API_KEY are required');
-  return { config, log, ledger, root, sonar: new SonarClient(sonar), ask: createAgents({ key: gemini, directory: eventDirectory, log }), done };
+  return { config, log, ledger, root, sonar: new SonarClient(sonar), ask: createAgents({ key: gemini, directory: eventDirectory, log }), done,
+    ...(config.publish.sonarPullRequests && { pulls: new GitHubPulls(config.target.forkUrl, config.target.repoPath) }) };
 }
 
 export function makeActions(service: Services): Actions {
-  const { config, root, sonar, ledger, log, ask, done } = service;
+  const { config, root, sonar, ledger, log, ask, done, pulls } = service;
   const { target: settings, budgets } = config;
   const paths = (target: Target) => {
     const directory = join(root, 'work', target.targetId);
@@ -138,12 +141,13 @@ export function makeActions(service: Services): Actions {
       } catch (error) { return failure(state, 'critic2', error, 'no_improvement'); }
     },
     async publish(state) {
-      if (state.failure || !state.target || !state.sha || !state.testFile || !improved(state.before ?? null, state.final ?? state.first ?? null)) return state;
+      const after = state.final ?? state.first;
+      if (state.failure || !state.target || !state.sha || !state.testFile || !state.before || !after || !improved(state.before, after)) return state;
       const { target, testFile, sha } = state;
       const work = paths(target);
       if (!await checkDiff(work.worktree, target.baseSha, testFile)) return { ...state, failure: 'allowlist_violation' };
       let ready = state;
-      if (!config.publish.sonarBranchAnalysis || !config.publish.pushBranches) {
+      if (!config.publish.sonarPullRequests && (!config.publish.sonarBranchAnalysis || !config.publish.pushBranches)) {
         try {
           if ((await git(settings.repoPath, ['rev-parse', 'HEAD'])).trim() !== target.baseSha) throw Error('Main checkout changed since the baseline');
           await installTarget(settings.repoPath);
@@ -161,14 +165,27 @@ export function makeActions(service: Services): Actions {
       try {
         const { pushedAt } = await publishIdempotently({ ...work, config, ledger, log, target }, sha);
         await log.write({ kind: 'branch.published', id: `push:${target.targetId}`, target: target.targetId, data: { pushedAt, sha, branch: work.branch } });
-        return { ...ready, pushedAt };
+        ready = { ...ready, pushedAt };
+        if (!config.publish.sonarPullRequests) return ready;
+        if (!pulls) throw Error('GitHub pull request client is unavailable');
+        const pullRequest = await openPullOnce({ ledger, log, pulls, target, branch: work.branch, base: settings.mainBranch },
+          sha, state.input.runId, state.before, after);
+        return { ...ready, pullRequest };
       } catch (error) { return failure(ready, 'publish', error, 'publish_failed'); }
     },
     async sonarCheck(state) {
-      if (state.failure || !state.target || !state.pushedAt || !state.sha || !state.testFile || !config.publish.sonarBranchAnalysis) return state;
-      const verdict = await sonar.verifyBranch({ project: settings.sonarProjectKey, mainBranch: settings.mainBranch,
-        branch: paths(state.target).branch, sha: state.sha, testFile: state.testFile,
-        waitMs: budgets.sonarWaitMin * 60_000, pushedAt: state.pushedAt });
+      if (state.failure || !state.target || !state.pushedAt || !state.sha || !state.testFile) return state;
+      const branch = paths(state.target).branch;
+      let verdict;
+      if (config.publish.sonarPullRequests) {
+        if (!state.pullRequest || !pulls) return { ...state, failure: 'publish_failed' };
+        verdict = await waitForPull({ ledger, log, pulls, target: state.target, branch, base: settings.mainBranch }, state.pullRequest,
+          sonar, settings.sonarProjectKey, budgets.sonarWaitMin * 60_000, state.input.sonarDrill ? state.input.runId : undefined);
+      } else {
+        if (!config.publish.sonarBranchAnalysis) return state;
+        verdict = await sonar.verifyBranch({ project: settings.sonarProjectKey, mainBranch: settings.mainBranch,
+          branch, sha: state.sha, testFile: state.testFile, waitMs: budgets.sonarWaitMin * 60_000, pushedAt: state.pushedAt });
+      }
       await log.write({ kind: `sonar.${verdict.status}`, target: state.target.targetId, data: verdict });
       return { ...state, verdict };
     },
@@ -176,7 +193,7 @@ export function makeActions(service: Services): Actions {
       const decision = decide({ id: `${state.input.runId}-${state.input.slot}`, target: state.target ?? null, failure: state.failure ?? null,
         before: state.before ?? null, first: state.first ?? null, final: state.final ?? null, verdict: state.verdict ?? null,
         attempts: state.attempts, branch: state.pushedAt && state.target ? paths(state.target).branch : null,
-        sha: state.sha ?? null, testFile: state.testFile ?? null });
+        sha: state.sha ?? null, testFile: state.testFile ?? null, ...(state.pullRequest && { pullRequest: state.pullRequest }) });
       return { ...state, decision };
     },
     async report(state) {
