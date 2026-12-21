@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.noctis/
+.env*
+noctis.config.json
+coverage/
+reports/
+.stryker-tmp/
+runs/private/
+checkpoints/
