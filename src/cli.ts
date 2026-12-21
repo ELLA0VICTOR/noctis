@@ -98,7 +98,7 @@ export async function runCli(argv: string[], root = process.cwd(), out: Pick<Con
     if (!locked) {
       const lock = join(root, '.noctis');
       await mkdir(lock, { recursive: true, mode: 0o700 });
-      const result = spawnSync('flock', ['-n', '-E', '73', '-F', join(lock, 'runner.lock'), process.execPath,
+      const result = spawnSync('/usr/bin/flock', ['-n', '-E', '73', '-F', join(lock, 'runner.lock'), process.execPath,
         fileURLToPath(import.meta.url), '--noctis-lock-held', ...argv], { cwd: root, stdio: 'inherit' });
       if (result.error) throw result.error;
       if (result.status === 73) out.error('Another Noctis run owns the workspace lock.');

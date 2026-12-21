@@ -20,7 +20,7 @@
 
 **First missed mutants — src/ops/layerops.ts › lcopy**
 
-- Line 48: destLayer → true — Not caught by retry
+- Line 48: destLayer → true — No retry ran
 
 ## Held for daylight
 

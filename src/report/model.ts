@@ -102,7 +102,7 @@ function keptRow(value: Decision, fork: string | null, project: string | null, l
     sonar: { text: sonar ?? missing, href: query ? `https://sonarcloud.io/dashboard?${query}` : null },
     branch: branchLink(fork, value.branch),
     mutants: value.firstSurvivors.map(({ line, original, replacement, caughtByRetry }) => ({ line, original, replacement,
-      retry: caughtByRetry ? 'Caught by retry' : 'Not caught by retry' })),
+      retry: caughtByRetry ? 'Caught by retry' : (value.attempts ?? 0) > 1 ? 'Not caught by retry' : 'No retry ran' })),
   };
 }
 

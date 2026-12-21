@@ -22,7 +22,7 @@ const wat = (timestamp: number) => new Intl.DateTimeFormat('en-GB', {
 export const shiftDirectory = (root: string, id: string) => join(root, 'runs', id);
 
 export async function shiftEvents(directory: string) {
-  const names = (await readdir(directory)).filter((name) => name.endsWith('.jsonl')).sort();
+  const names = (await readdir(directory)).filter((name) => name.endsWith('.jsonl')).sort((left, right) => left.localeCompare(right, 'en'));
   return (await Promise.all(names.map((name) => readEvents(join(directory, name))))).flat();
 }
 
