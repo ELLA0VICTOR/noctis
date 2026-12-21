@@ -3,6 +3,7 @@ import { reviewMutants } from '../src/agents/critic.ts';
 import type { Ask } from '../src/agents/model.ts';
 import { plainDecision, reportDecision } from '../src/agents/reporter.ts';
 import { scout } from '../src/agents/scout.ts';
+import { parseResponse } from '../src/agents/schemas.ts';
 import { writeBrief } from '../src/agents/writer.ts';
 import type { Candidate, Counts, Decision, MutantRef, Target } from '../src/types.ts';
 
@@ -18,6 +19,16 @@ const counts = (killed: number, timeout: number): Counts => ({ killed, timeout, 
 const decision: Decision = { targetId: target.targetId, target, outcome: 'kept', reason: 'improved', plain: '', before: counts(1, 1),
   after: counts(3, 1), beforeFile: null, afterFile: null, attempts: 2, coverage: null, sonar: 'pending', branch: null, sha: null,
   testFile: 'test/math.noctis.test.ts', firstSurvivors: [] };
+
+describe('Model response JSON', () => {
+  it.each(['  {"value":1}  ', '```\n{"value":1}\n```', '```JSON\n{"value":1}\n```', '```json{"value":1}```'])('parses raw or fenced JSON: %s', (text) => {
+    expect(parseResponse(text)).toEqual({ value: 1 });
+  });
+
+  it.each(['```json\n{}', '```yaml\n{}\n```', `\x60\x60\x60json${' '.repeat(100_000)}x\x60\x60\x60`])('rejects malformed input without requiring a regex search', (text) => {
+    expect(() => parseResponse(text)).toThrow(SyntaxError);
+  });
+});
 
 describe('Scout', () => {
   it('does not call the model for an empty candidate list', async () => {

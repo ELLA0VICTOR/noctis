@@ -10,7 +10,7 @@ function object(value: unknown): JsonObject | undefined {
 
 function validBranch(branch: string): boolean {
   return typeof branch === 'string' && !!branch && branch !== '@' && !branch.startsWith('-')
-    && !/[\s~^:?*[\\]|\.\.|@\{|\.$/u.test(branch)
+    && !/[\s~^:?*[\\]|\.\.|@\{/u.test(branch) && !branch.endsWith('.')
     && !Array.from(branch).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
     && branch.split('/').every((part) => part && !part.startsWith('.') && !part.endsWith('.lock'));
 }

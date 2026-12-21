@@ -12,6 +12,7 @@ export const reporterSchema = z.object({ sentence }).strict();
 
 export function parseResponse(text: string): unknown {
   const trimmed = text.trim();
-  const fence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
-  return JSON.parse(fence?.[1] ?? trimmed) as unknown;
+  if (!trimmed.startsWith('```') || !trimmed.endsWith('```')) return JSON.parse(trimmed) as unknown;
+  const start = trimmed.slice(3, 7).toLowerCase() === 'json' ? 7 : 3;
+  return JSON.parse(trimmed.slice(start, -3).trim()) as unknown;
 }
