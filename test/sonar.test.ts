@@ -86,11 +86,31 @@ describe('SonarQube Cloud', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it.each([401, 429])('surfaces HTTP %i without leaking possible secrets in response bodies', async status => {
-    const { client } = mockClient(() => new Response(token, { status }));
+  it.each([[401, 1], [429, 3], [503, 3]])('surfaces HTTP %i after %i attempts without leaking response bodies', async (status, attempts) => {
+    const { client, fetcher } = mockClient(() => new Response(token, { status }));
     await expect(client.issues(project, branch, testFile)).rejects.toThrow(`Sonar issues/search: HTTP ${status}`);
+    expect(fetcher).toHaveBeenCalledTimes(attempts);
+  });
+
+  it('retries the same issues request after a transport error and an unreadable response', async () => {
+    const { client, fetcher } = mockClient(() => issues(8));
+    fetcher.mockRejectedValueOnce(new TypeError('connection closed')).mockResolvedValueOnce(new Response('{'));
+    await expect(client.issues(project, branch, testFile)).resolves.toBe(8);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(fetcher.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual(Array(3).fill('/api/issues/search'));
+  });
+
+  it('does not retry a valid JSON envelope with an unexpected schema', async () => {
+    const { client, fetcher } = mockClient(() => Response.json({ paging: { total: 'wrong' } }));
+    await expect(client.issues(project, branch, testFile)).rejects.toThrow('Sonar issues/search: unexpected response');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails branch verification for a non-retryable HTTP error', async () => {
+    const { client, fetcher } = mockClient(() => new Response(token, { status: 401 }));
     await expect(client.verifyBranch(input)).resolves.toEqual({ status: 'failed', coverage: null,
-      detail: `Sonar project_analyses/search: HTTP ${status}` });
+      detail: 'Sonar project_analyses/search: HTTP 401' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it('sanitizes errors thrown by the fetch implementation', async () => {
@@ -156,6 +176,12 @@ describe('branch verification', () => {
 
   it('waits only up to the polling budget for a not-yet-analyzed branch', async () => {
     const { client, fetcher } = mockClient(() => new Response(null, { status: 404 }));
+    await expect(client.verifyBranch({ ...input, waitMs: 30 })).resolves.toMatchObject({ status: 'pending', coverage: null });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels retry backoff when the branch verification budget runs out', async () => {
+    const { client, fetcher } = mockClient(() => new Response(null, { status: 503 }));
     await expect(client.verifyBranch({ ...input, waitMs: 30 })).resolves.toMatchObject({ status: 'pending', coverage: null });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });

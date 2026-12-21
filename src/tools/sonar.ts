@@ -4,6 +4,7 @@ import type { Coverage, FileMeasures, SonarVerdict } from '../types.ts';
 
 const apiBase = 'https://sonarcloud.io/api/';
 const requestTimeoutMs = 10_000;
+const requestBackoffMs = [250, 500];
 const pollIntervalMs = 5_000;
 const pageSize = 500;
 const rankingMetrics = 'uncovered_lines,coverage,cognitive_complexity,ncloc';
@@ -32,9 +33,11 @@ type BranchVerification = {
 
 class SonarError extends Error {
   readonly status: number | undefined;
-  constructor(message: string, status?: number) {
+  readonly retryable: boolean;
+  constructor(message: string, status?: number, retryable = false) {
     super(message);
     this.status = status;
+    this.retryable = retryable;
   }
 }
 
@@ -57,6 +60,18 @@ export class SonarClient {
   async #get<T>(endpoint: string, params: Record<string, string>, schema: z.ZodType<T>, deadline?: AbortSignal): Promise<T> {
     const url = new URL(endpoint, apiBase);
     url.search = new URLSearchParams(params).toString();
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.#read(url, endpoint, schema, deadline);
+      } catch (error) {
+        const delay = requestBackoffMs[attempt];
+        if (!(error instanceof SonarError) || !error.retryable || delay === undefined || deadline?.aborted) throw error;
+        await sleep(delay, undefined, { signal: deadline });
+      }
+    }
+  }
+
+  async #read<T>(url: URL, endpoint: string, schema: z.ZodType<T>, deadline?: AbortSignal): Promise<T> {
     const timeout = new AbortController();
     const timer = setTimeout(() => timeout.abort(), requestTimeoutMs);
     const signal = deadline ? AbortSignal.any([deadline, timeout.signal]) : timeout.signal;
@@ -65,7 +80,11 @@ export class SonarClient {
       const response = await this.#fetcher(url, {
         method: 'GET', headers: { Authorization: `Bearer ${this.#token}`, 'Cache-Control': 'no-cache' }, redirect: 'error', signal,
       });
-      if (!response.ok) throw new SonarError(`Sonar ${endpoint}: HTTP ${response.status}`, response.status);
+      if (!response.ok) {
+        const { status } = response;
+        void response.body?.cancel().catch(() => undefined);
+        throw new SonarError(`Sonar ${endpoint}: HTTP ${status}`, status, status === 429 || status >= 500);
+      }
       const body: unknown = await response.json();
       signal.throwIfAborted();
       const result = schema.safeParse(body);
@@ -73,9 +92,9 @@ export class SonarClient {
       return result.data;
     } catch (error) {
       // Never expose response bodies or exception messages from the transport.
-      if (signal.aborted) throw new SonarError(`Sonar ${endpoint}: request timed out`);
+      if (signal.aborted) throw new SonarError(`Sonar ${endpoint}: request timed out`, undefined, !deadline?.aborted);
       if (error instanceof SonarError) throw error;
-      throw new SonarError(`Sonar ${endpoint}: request or response failed`);
+      throw new SonarError(`Sonar ${endpoint}: request or response failed`, undefined, true);
     } finally {
       clearTimeout(timer);
     }
