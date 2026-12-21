@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noctis · night of Mon 21 Dec</title>
+<style>
+:root { color-scheme: dark; --accent: #a5caff; }
+body { margin: 0; background: #0b0b0c; color: #e9e9ec; font: 1rem/1.55 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+main { max-width: 80rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
+a, h1, summary { color: var(--accent); }
+a, summary { text-underline-offset: .2em; }
+summary { cursor: pointer; }
+section, footer { margin-top: 2rem; border-top: 1px solid #37373d; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem 1rem; }
+dd { margin: 0; }
+.metrics { display: flex; flex-wrap: wrap; gap: 1rem 3rem; }
+.metrics dd { font-size: 2rem; font-weight: 700; }
+.table { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: .6rem; border-bottom: 1px solid #37373d; }
+li, dt, dd, td, th { overflow-wrap: anywhere; }
+pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Noctis · night of Mon 21 Dec</h1><dl>
+<dt>Report ID</dt><dd>phase1-routed</dd>
+<dt>Start</dt><dd>2026-12-21T15:22:20.395+01:00 WAT / 2026-12-21T14:22:20.395Z UTC</dd>
+<dt>End</dt><dd>2026-12-21T15:26:31.172+01:00 WAT / 2026-12-21T14:26:31.172Z UTC</dd>
+<dt>Duration</dt><dd>0h 4m 10s</dd>
+<dt>Run count</dt><dd>1</dd>
+<dt>Failed passes</dt><dd>None</dd>
+<dt>Target bases</dt><dd>eee42ac8b81be0c79f943ae1d93e368ed69bb8f5</dd>
+</dl></header>
+<dl class="metrics"><div><dt>Functions checked</dt><dd>1</dd></div>
+<div><dt>Tests kept</dt><dd>1</dd></div>
+<div><dt>Held for daylight</dt><dd>0</dd></div></dl>
+<section><h2>Kept</h2><div class="table"><table><thead><tr><th scope="col">Target</th><th scope="col">Base SHA</th><th scope="col">Why Sonar picked it</th><th scope="col">Mutants caught</th><th scope="col">Coverage</th><th scope="col">Tirion attempts</th><th scope="col">Sonar</th><th scope="col">Branch</th></tr></thead><tbody>
+<tr><th scope="row">src/ops/layerops.ts › lcopy<details><summary>First missed mutants</summary><ul><li>Line 48: <code>destLayer</code> → <code>true</code> — Not caught by retry</li></ul></details></th><td>eee42ac8b81be0c79f943ae1d93e368ed69bb8f5</td><td>30 uncovered lines; complexity 84</td><td>11/39 → 38/39</td><td>86.99% → 87.07% (local-coverage)</td><td>1</td><td>local</td><td>noctis/t-46ada94227c5</td></tr>
+</tbody></table></div></section>
+<section><h2>Held for daylight</h2><p>No targets held.</p></section>
+
+
+
+<section><h2>What went wrong tonight</h2><ul><li>2026-12-21T14:21:54.458Z · phase1-routed · agent.fallback — agent: Scout; reason: Unexpected additional provider call</li><li>2026-12-21T14:23:17.185Z · phase1-routed · agent.fallback — agent: Writer; target: t-46ada94227c5; reason: Unexpected additional provider call</li><li>2026-12-21T14:24:57.389Z · phase1-routed · resume.started — checkpointId: workflow_checkpoint_abbd270f-6e87-4b20-8c8b-ed1fe93a4b23; slot: 1; next: critic1</li><li>2026-12-21T14:24:57.396Z · phase1-routed · reconcile — reason: resume_from_checkpoint; completed: [&#34;scout&#34;,&#34;baseline&#34;,&#34;prepare&#34;,&#34;write1&#34;,&#34;gate1&#34;]</li><li>2026-12-21T14:25:55.153Z · phase1-routed · agent.fallback — agent: Critic; target: t-46ada94227c5; reason: Unexpected additional provider call</li></ul></section>
+<footer><h2>Reproduction and versions</h2><dl>
+<dt>Noctis main gate</dt><dd>Not recorded</dd>
+<dt>Gate SHA</dt><dd>Not recorded</dd>
+<dt>Workflow version</dt><dd>Not recorded</dd>
+<dt>Tirion version</dt><dd>Not recorded</dd>
+<dt>Omega version</dt><dd>Not recorded</dd>
+<dt>Model</dt><dd>Not recorded</dd>
+</dl>
+<p>Reproduce one target in the target fork (with the recorded commit available):</p><pre><code>git switch --detach 71cd0390c4c73a9353e9224fecc66696b5aff5a9 &#38;&#38; npx vitest run &#39;./tests/parity/layerops.noctis.test.ts&#39;</code></pre>
+</footer>
+</main>
+</body>
+</html>

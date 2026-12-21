@@ -1,7 +1,8 @@
 import { constants } from 'node:fs';
 import { mkdir, open, readFile, rename } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { AgentWorkflowCheckpoint } from '@future-agi/omega-core';
+import { redact } from '../log/redact.ts';
 import { z } from 'zod';
 
 const checkpointSchema = z.object({
@@ -28,7 +29,7 @@ interface CheckpointEnvelope {
   omega: AgentWorkflowCheckpoint;
 }
 
-async function atomicWrite(path: string, contents: string): Promise<void> {
+export async function atomicWrite(path: string, contents: string): Promise<void> {
   const temporaryPath = `${path}.tmp`;
   const file = await open(temporaryPath, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o600);
   try {
@@ -38,15 +39,22 @@ async function atomicWrite(path: string, contents: string): Promise<void> {
     await file.close();
   }
   await rename(temporaryPath, path);
+  const handle = await open(dirname(path), constants.O_RDONLY | constants.O_DIRECTORY);
+  try {
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
 }
 
 /** The caller serializes writes for a run; readers see the last complete snapshot. */
 export async function saveCheckpoint(directory: string, envelope: CheckpointEnvelope): Promise<void> {
   const serialized = JSON.stringify(envelope);
-  for (const key of ['GEMINI_API_KEY', 'SONAR_TOKEN', 'GITHUB_TOKEN']) {
+  for (const key of ['GEMINI_API_KEY', 'SONAR_TOKEN', 'GITHUB_TOKEN', 'GH_TOKEN']) {
     const value = process.env[key];
     if (value && serialized.includes(value)) throw new Error(`Checkpoint contains ${key}; refusing to save it`);
   }
+  if (redact(serialized) !== serialized) throw Error('Checkpoint contains credential-like text; refusing to save it');
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const current = join(directory, 'checkpoint.json');
   const previous = await readFile(current, 'utf8').catch((error: NodeJS.ErrnoException) => {
@@ -55,12 +63,6 @@ export async function saveCheckpoint(directory: string, envelope: CheckpointEnve
   });
   if (previous !== undefined) await atomicWrite(join(directory, 'checkpoint.prev.json'), previous);
   await atomicWrite(current, serialized);
-  const handle = await open(directory, constants.O_RDONLY | constants.O_DIRECTORY);
-  try {
-    await handle.sync();
-  } finally {
-    await handle.close();
-  }
 }
 
 export async function loadCheckpoint(directory: string, workflowVersion: string): Promise<CheckpointEnvelope> {

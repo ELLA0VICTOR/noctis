@@ -1,0 +1,172 @@
+import { describe, expect, it, vi } from 'vitest';
+import { SonarClient } from '../src/tools/sonar.ts';
+
+const project = 'example:library';
+const branch = 'noctis/run-01';
+const testFile = 'test/name with space.test.ts';
+const sha = '0123456789001234567890012345678900123456';
+const token = 'credential-used-only-in-this-test';
+const input = { project, branch, mainBranch: 'main', sha, testFile, waitMs: 0, pushedAt: '2026-01-01T00:00:00.123Z' };
+const analysis = { key: 'branch-analysis', revision: sha, date: '2026-01-01T00:00:00+0000' };
+
+function mockClient(handler: (url: URL, init?: RequestInit) => Response | Promise<Response>) {
+  const fetcher = vi.fn<typeof fetch>(async (url, init) => handler(new URL(String(url)), init));
+  return { client: new SonarClient(token, fetcher), fetcher };
+}
+
+function issues(total: number): Response {
+  return Response.json({ paging: { pageIndex: 1, pageSize: 1, total }, issues: [] });
+}
+
+function coverage(value: string | undefined): Response {
+  return Response.json({ component: { measures: value === undefined ? [] : [{ metric: 'coverage', value }] } });
+}
+
+describe('SonarQube Cloud', () => {
+  it('uses EU GET requests with the bearer in memory and walks the reported pages', async () => {
+    const { client, fetcher } = mockClient((url, init) => {
+      const page = Number(url.searchParams.get('p'));
+      expect(url.origin + url.pathname).toBe('https://sonarcloud.io/api/measures/component_tree');
+      expect(Object.fromEntries(url.searchParams)).toMatchObject({ component: project, branch, qualifiers: 'FIL',
+        strategy: 'leaves', s: 'path', ps: '500', metricKeys: 'uncovered_lines,coverage,cognitive_complexity,ncloc' });
+      expect(url.href).not.toContain(token);
+      expect(init).toMatchObject({ method: 'GET', redirect: 'error' });
+      expect(new Headers(init?.headers).get('Authorization')).toBe(`Bearer ${token}`);
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      return Response.json({ paging: { pageIndex: page, pageSize: 1, total: 2 }, components: [{
+        path: `src/${page}.ts`, measures: page === 1 ? [
+          { metric: 'uncovered_lines', value: '10' }, { metric: 'coverage', value: '54.2' },
+          { metric: 'cognitive_complexity', value: '14' }, { metric: 'ncloc', value: '34' },
+        ] : [{ metric: 'ncloc', value: '9' }],
+      }] });
+    });
+    expect(JSON.stringify(client)).not.toContain(token);
+    await expect(client.measures(project, branch)).resolves.toEqual([
+      { file: 'src/1.ts', uncoveredLines: 10, coverage: 54.2, cognitiveComplexity: 14, ncloc: 34 },
+      { file: 'src/2.ts', uncoveredLines: 0, coverage: 0, cognitiveComplexity: 0, ncloc: 9 },
+    ]);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns an empty scan and rejects pagination that does not progress', async () => {
+    const { client, fetcher } = mockClient(() => Response.json({
+      paging: { pageIndex: 1, pageSize: 500, total: 0 }, components: [],
+    }));
+    await expect(client.measures(project, branch)).resolves.toEqual([]);
+    fetcher.mockResolvedValueOnce(Response.json({ paging: { pageIndex: 1, pageSize: 500, total: 1 }, components: [] }));
+    await expect(client.measures(project, branch)).rejects.toThrow('invalid pagination');
+  });
+
+  it('queries all unresolved issues on the exact branch file component and reads the total', async () => {
+    const { client } = mockClient(url => {
+      expect(url.pathname).toBe('/api/issues/search');
+      expect(Object.fromEntries(url.searchParams)).toEqual({ componentKeys: `${project}:${testFile}`, branch, resolved: 'false', ps: '1' });
+      return issues(8);
+    });
+    await expect(client.issues(project, branch, testFile)).resolves.toBe(8);
+  });
+
+  it('pins the gate to the analysis ID that provided the reported main revision', async () => {
+    const { client, fetcher } = mockClient(url => {
+      if (url.pathname === '/api/project_analyses/search') {
+        expect(Object.fromEntries(url.searchParams)).toMatchObject({ project, branch: 'main', ps: '1' });
+        return Response.json({ analyses: [{ ...analysis, key: 'entry-main-id' }] });
+      }
+      expect(url.pathname).toBe('/api/qualitygates/project_status');
+      expect(Object.fromEntries(url.searchParams)).toEqual({ analysisId: 'entry-main-id' });
+      return Response.json({ projectStatus: { status: 'OK' } });
+    });
+    await expect(client.mainGate(project, 'main')).resolves.toEqual({ sha, status: 'OK' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not report an unpinned gate if there is no revision', async () => {
+    const { client, fetcher } = mockClient(() => Response.json({ analyses: [{ ...analysis, revision: undefined }] }));
+    await expect(client.mainGate(project, 'main')).resolves.toEqual({ sha: null, status: 'NONE' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([401, 429])('surfaces HTTP %i without leaking possible secrets in response bodies', async status => {
+    const { client } = mockClient(() => new Response(token, { status }));
+    await expect(client.issues(project, branch, testFile)).rejects.toThrow(`Sonar issues/search: HTTP ${status}`);
+    await expect(client.verifyBranch(input)).resolves.toEqual({ status: 'failed', coverage: null,
+      detail: `Sonar project_analyses/search: HTTP ${status}` });
+  });
+
+  it('sanitizes errors thrown by the fetch implementation', async () => {
+    const { client } = mockClient(() => { throw new Error(token); });
+    await expect(client.measures(project, branch)).rejects.toThrow('Sonar measures/component_tree: request or response failed');
+  });
+});
+
+function verifier(options: { main?: string; target?: string; issueCount?: number; nextId?: string } = {}) {
+  let analysisReads = 0;
+  return mockClient(url => {
+    switch (url.pathname) {
+      case '/api/project_analyses/search':
+        expect(Object.fromEntries(url.searchParams)).toMatchObject({ project, branch });
+        return Response.json({ analyses: [{ ...analysis, key: analysisReads++ > 0 ? options.nextId ?? analysis.key : analysis.key }] });
+      case '/api/measures/component':
+        expect(url.searchParams.get('component')).toBe(project);
+        expect(url.searchParams.get('metricKeys')).toBe('coverage,uncovered_lines');
+        return coverage(url.searchParams.get('branch') === 'main' ? options.main ?? '71.3' : options.target ?? '74.9');
+      case '/api/issues/search':
+        expect(url.searchParams.get('componentKeys')).toBe(`${project}:${testFile}`);
+        expect(url.searchParams.get('branch')).toBe(branch);
+        return issues(options.issueCount ?? 0);
+      default: throw new Error('Unexpected request');
+    }
+  });
+}
+
+describe('branch verification', () => {
+  it('verifies only the exact revision, with higher overall coverage and no unresolved test issues', async () => {
+    const { client, fetcher } = verifier();
+    await expect(client.verifyBranch(input)).resolves.toMatchObject({
+      status: 'verified', coverage: { source: 'sonar', main: 71.3, branch: 74.9 },
+    });
+    expect(fetcher).toHaveBeenCalledTimes(5);
+  });
+
+  it.each([{ target: '71.3' }, { target: '60' }, { issueCount: 1 }])('fails evidence that does not pass: %o', async options => {
+    const { client } = verifier(options);
+    await expect(client.verifyBranch(input)).resolves.toMatchObject({ status: 'failed', coverage: { source: 'sonar' } });
+  });
+
+  it.each(['no analysis', 'prefix match', 'wrong revision', 'stale date'])('remains pending: %s', async scenario => {
+    const analyses = scenario === 'no analysis' ? [] : [{ ...analysis,
+      revision: scenario === 'prefix match' ? `${sha}0` : scenario === 'wrong revision' ? 'another-commit' : sha,
+      date: scenario === 'stale date' ? '2025-12-31T23:59:59+0000' : analysis.date,
+    }];
+    const { client, fetcher } = mockClient(() => Response.json({ analyses }));
+    await expect(client.verifyBranch(input)).resolves.toMatchObject({ status: 'pending', coverage: null });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('remains pending if the branch revision is correct but the scan changes while reading evidence', async () => {
+    const { client } = verifier({ nextId: 'rescanned-while-checking' });
+    await expect(client.verifyBranch(input)).resolves.toMatchObject({ status: 'pending', coverage: null });
+  });
+
+  it('does not treat missing main coverage as an improvement', async () => {
+    const { client } = mockClient(url => url.pathname === '/api/project_analyses/search'
+      ? Response.json({ analyses: [analysis] }) : coverage(undefined));
+    await expect(client.verifyBranch(input)).resolves.toMatchObject({ status: 'failed', coverage: null });
+  });
+
+  it('waits only up to the polling budget for a not-yet-analyzed branch', async () => {
+    const { client, fetcher } = mockClient(() => new Response(null, { status: 404 }));
+    await expect(client.verifyBranch({ ...input, waitMs: 30 })).resolves.toMatchObject({ status: 'pending', coverage: null });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('aborts an in-flight request when the branch verification budget runs out', async () => {
+    let observed: AbortSignal | null | undefined;
+    const { client } = mockClient((_url, init) => new Promise((_resolve, reject) => {
+      observed = init?.signal;
+      observed?.addEventListener('abort', () => reject(observed?.reason), { once: true });
+    }));
+    await expect(client.verifyBranch({ ...input, waitMs: 30 })).resolves.toMatchObject({ status: 'pending', coverage: null });
+    expect(observed?.aborted).toBe(true);
+  });
+});

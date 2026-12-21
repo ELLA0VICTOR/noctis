@@ -1,0 +1,23 @@
+{
+  "target": {
+    "repoPath": "/home/user/targets/vpype-js",
+    "forkUrl": "https://github.com/ELLA0VICTOR/vpype-js",
+    "remote": "origin",
+    "mainBranch": "main",
+    "sonarProjectKey": "ELLA0VICTOR_vpype-js",
+    "testCommand": "npx vitest run",
+    "testGlobConvention": "auto"
+  },
+  "noctis": { "sonarProjectKey": "ELLA0VICTOR_noctis" },
+  "budgets": {
+    "tirionTimeoutSec": 900,
+    "maxTirionCallsPerTarget": 2,
+    "maxTargetsPerPass": 2,
+    "strykerTimeoutMin": 15,
+    "sonarWaitMin": 12,
+    "testRepeats": 3
+  },
+  "shift": { "hours": 7, "passIntervalMin": 15 },
+  "publish": { "pushBranches": true, "sonarBranchAnalysis": false },
+  "exclude": ["**/*.d.ts", "**/generated/**"]
+}

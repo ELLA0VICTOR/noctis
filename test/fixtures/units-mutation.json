@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "thresholds": { "high": 80, "low": 60 },
+  "files": {
+    "src/units.ts": {
+      "language": "typescript",
+      "source": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  throw new Error(`cannot convert value '${value}'`);\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nfunction formatG(value: number, precision: number): string {\n  if (value === 0) return \"0\";\n  const exp = Math.floor(Math.log10(Math.abs(value)));\n  if (exp < -4 || exp >= precision) {\n    return value.toExponential(precision - 1).replace(/\\.?0+e/, \"e\");\n  }\n  return Number(value.toPrecision(precision)).toString();\n}\n",
+      "mutants": [
+        { "id": "65", "mutatorName": "StringLiteral", "replacement": "``", "status": "Survived", "location": { "end": { "column": 52, "line": 68 }, "start": { "column": 19, "line": 68 } } },
+        { "id": "89", "mutatorName": "BlockStatement", "replacement": "{}", "status": "Killed", "location": { "end": { "column": 2, "line": 112 }, "start": { "column": 60, "line": 105 } } },
+        { "id": "91", "mutatorName": "ConditionalExpression", "replacement": "false", "status": "Survived", "location": { "end": { "column": 18, "line": 106 }, "start": { "column": 7, "line": 106 } } },
+        { "id": "93", "mutatorName": "StringLiteral", "replacement": "\"\"", "status": "NoCoverage", "location": { "end": { "column": 30, "line": 106 }, "start": { "column": 27, "line": 106 } } },
+        { "id": "95", "mutatorName": "ConditionalExpression", "replacement": "false", "status": "Survived", "location": { "end": { "column": 35, "line": 108 }, "start": { "column": 7, "line": 108 } } },
+        { "id": "96", "mutatorName": "LogicalOperator", "replacement": "exp < -4 && exp >= precision", "status": "Survived", "location": { "end": { "column": 35, "line": 108 }, "start": { "column": 7, "line": 108 } } },
+        { "id": "104", "mutatorName": "BlockStatement", "replacement": "{}", "status": "NoCoverage", "location": { "end": { "column": 4, "line": 110 }, "start": { "column": 37, "line": 108 } } },
+        { "id": "106", "mutatorName": "Regex", "replacement": "/\\.0+e/", "status": "NoCoverage", "location": { "end": { "column": 63, "line": 109 }, "start": { "column": 55, "line": 109 } } }
+      ]
+    }
+  }
+}
