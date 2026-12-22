@@ -6,7 +6,11 @@ const hosts = ['sonarcloud.io', 'generativelanguage.googleapis.com', 'github.com
 const backoffMs = [15_000, 30_000, 60_000];
 const maxWaitMs = 45 * 60_000;
 const codes = /\b(?:ENOTFOUND|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ECONNREFUSED|ENETUNREACH|EHOSTUNREACH|UND_ERR_CONNECT_TIMEOUT|UND_ERR_SOCKET)\b/;
-const messages = /\b(?:fetch failed|could not resolve host|temporary failure in name resolution|network is unreachable|connection reset by peer|connection timed out|i\/o timeout|dial tcp.*no such host|error connecting to api\.github\.com)\b/i;
+const messages = /\b(?:fetch failed|could not resolve host|temporary failure in name resolution|network is unreachable|connection reset by peer|connection timed out|i\/o timeout|error connecting to api\.github\.com)\b/i;
+
+function looksOffline(message: string) {
+  return codes.test(message) || messages.test(message) || (message.includes('dial tcp') && message.includes('no such host'));
+}
 
 export class NetworkError extends Error {}
 
@@ -14,20 +18,20 @@ export function isNetworkError(error: unknown): boolean {
   let current = error;
   for (let depth = 0; depth < 8; depth++) {
     if (current instanceof NetworkError) return true;
-    if (typeof current === 'string') return codes.test(current) || messages.test(current);
+    if (typeof current === 'string') return looksOffline(current);
     if (!current || typeof current !== 'object') return false;
     const { code, name, message, cause, tirionExit, status } = current as {
       code?: unknown; name?: unknown; message?: unknown; cause?: unknown; tirionExit?: unknown; status?: unknown;
     };
     if (tirionExit === 75 && status === 'disconnected') return true;
     if (name === 'TimeoutError' || (typeof code === 'string' && codes.test(code)) ||
-      (typeof message === 'string' && (codes.test(message) || messages.test(message)))) return true;
+      (typeof message === 'string' && looksOffline(message))) return true;
     current = cause;
   }
   return false;
 }
 
-export async function unreachableHosts(fetcher = fetch, resolve = lookup, timeoutMs = 5_000): Promise<string[]> {
+export async function unreachableHosts(fetcher = fetch, resolve: (host: string) => Promise<unknown> = lookup, timeoutMs = 5_000): Promise<string[]> {
   const checks = await Promise.all(hosts.map(async (host) => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;

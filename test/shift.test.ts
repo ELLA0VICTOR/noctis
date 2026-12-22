@@ -32,7 +32,7 @@ function clock() {
   const metadata = vi.fn(async (_root: string, _config: unknown, log: Awaited<ReturnType<typeof openEventLog>>) => {
     await log.write({ kind: 'shift.metadata', data: { gateStatus: 'OK', gateSha: 'fixture-sha', workflowVersion: 'test' } });
   });
-  return { scheduler: { now: () => start + tick + nudge, monotonic: () => tick, pause: pause as unknown as typeof import('node:timers/promises').setTimeout,
+  return { scheduler: { now: () => start + tick + nudge, monotonic: () => tick, pause,
     pass, maintain, cleanHeld, report: writeReports, metadata, probe: async () => [] as string[] }, jump: (ms: number) => { nudge += ms; }, pause, pass, metadata };
 }
 

@@ -59,10 +59,11 @@ export function makeActions(service: Services): Actions {
     try {
       const limited = log.entries.findLast(({ kind, data }) => kind === 'tirion.result' && data?.status === 'unavailable');
       const pauseUntil = Math.max(service.tirionPauseUntil ?? 0, limited ? Date.parse(limited.ts) + 30 * 60_000 : 0);
+      const alreadyInvoked = Boolean(ledger.get(`${target.key}:tirion:${attempt}`));
       const result = await writeIdempotently({ ...paths(target), target, config, ledger, log, testFile, attempt, pauseUntil,
         singleCall: Boolean(network), brief: () => writeBrief(ask, target, testFile, (attempt === 1 ? state.before?.survivors : state.retry) ?? [], attempt === 2) });
       const next = { ...state, attempts: attempt, ...(result.sha && { sha: result.sha }), ...(result.failure && { failure: result.failure }) };
-      if (network && result.failure === 'tirion_failed' && isNetworkError(result.result)) holds.set(next, { error: result.result, reason: result.failure });
+      if (network && !alreadyInvoked && result.failure === 'tirion_failed' && isNetworkError(result.result)) holds.set(next, { error: result.result, reason: result.failure });
       return next;
     } catch (error) { return failure(state, attempt === 1 ? 'write1' : 'write2', error, 'tirion_failed'); }
   }

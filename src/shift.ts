@@ -42,7 +42,7 @@ export async function writeMetadata(root: string, config: Config, log: EventLog)
 
 export type ShiftOptions = { id: string; hours: number; resume: boolean };
 const services = { now: Date.now, monotonic: () => performance.now(), pause: sleep, pass: runPass, maintain, cleanHeld, report: writeReports, metadata: writeMetadata };
-type ShiftRuntime = typeof services & { probe?: (timeoutMs: number) => Promise<string[]> };
+type ShiftRuntime = Omit<typeof services, 'pause'> & { pause: (ms: number) => Promise<unknown>; probe?: (timeoutMs: number) => Promise<string[]> };
 
 export async function runShift(root: string, config: Config, options: ShiftOptions, runtime: ShiftRuntime = services) {
   const { id, resume, hours } = options;

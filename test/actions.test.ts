@@ -4,7 +4,11 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ModelLimited, type AgentName, type Ask } from '../src/agents/model.ts';
 import type { Config } from '../src/config.ts';
-import { openEventLog } from '../src/log/events.ts';
+import { openEventLog, readEvents } from '../src/log/events.ts';
+import { eventPath, type Plan } from '../src/run.ts';
+import { runShift } from '../src/shift.ts';
+import { unreachableHosts, type NetworkRecovery } from '../src/tools/network.ts';
+import { writeReports } from '../src/report/write.ts';
 import { testPathFor, validateAttempt } from '../src/tools/allowlist.ts';
 import { checkDiff, commitTests, ensureWorktree, getBase, git, pushBranch, remoteSha, syncRankingCheckout } from '../src/tools/git.ts';
 import { SonarClient } from '../src/tools/sonar.ts';
@@ -18,7 +22,7 @@ import { openLedger } from '../src/workflow/ledger.ts';
 import { runTarget } from '../src/workflow/runner.ts';
 
 vi.mock('../src/tools/allowlist.ts', () => ({ testPathFor: vi.fn(), validateAttempt: vi.fn() }));
-vi.mock('../src/tools/git.ts', () => ({ checkDiff: vi.fn(), commitTests: vi.fn(), ensureWorktree: vi.fn(), getBase: vi.fn(),
+vi.mock('../src/tools/git.ts', () => ({ checkDiff: vi.fn(), commitTests: vi.fn(), ensureWorktree: vi.fn(), getBase: vi.fn(), findCommit: vi.fn(),
   git: vi.fn(), pushBranch: vi.fn(), remoteSha: vi.fn(), syncRankingCheckout: vi.fn() }));
 vi.mock('../src/tools/stryker.ts', async (importOriginal) => ({ ...await importOriginal<typeof import('../src/tools/stryker.ts')>(),
   installTarget: vi.fn(), prepareStryker: vi.fn(), runStryker: vi.fn() }));
@@ -169,6 +173,48 @@ describe('real Omega target workflow with fake target tools', () => {
       expect.objectContaining({ id: `decision:${id}`, target: id, data: out.decision }),
     ]);
   });
+});
+
+it('keeps a real Omega shift running after the worker disconnects, without replaying its write', async () => {
+  const f = await fixture();
+  vi.stubEnv('SONAR_TOKEN', 'test-token');
+  vi.stubEnv('GEMINI_API_KEY', 'test-key');
+  f.config.shift.passIntervalMin = 1;
+  let tick = 0;
+  let downUntil = 0;
+  const fetcher = vi.fn<typeof fetch>(async () => {
+    if (tick < downUntil) throw new TypeError('fetch failed', { cause: Error('ECONNRESET') });
+    return new Response(null, { status: 404 });
+  });
+  const resolve = vi.fn<typeof import('node:dns/promises').lookup>().mockResolvedValue({ address: '192.0.2.1', family: 4 });
+  vi.mocked(runTirion).mockImplementationOnce(async ({ briefPath }) => {
+    downUntil = tick + 30_000;
+    return { briefPath, tirionExit: 75, sessionId: null, filesChanged: [], summary: 'Disconnected', status: 'disconnected' };
+  });
+  vi.mocked(validateAttempt).mockResolvedValueOnce({ ok: false, paths: [] });
+  const pass = vi.fn(async (_root: string, _config: Config, plan: Plan, _resume: boolean, network?: NetworkRecovery) => {
+    const log = await openEventLog(eventPath(root, plan.shift, plan.id), plan.shift, plan.id);
+    const actions = makeActions({ ...f, log, ...(network && { network }) });
+    const out = await runTarget(root, log, actions, { ...initial().input, runId: plan.id });
+    if (out.target) f.done.add(out.target.key);
+  });
+  const epoch = Date.parse('2026-12-22T20:30:00Z');
+  const reports = await runShift(root, f.config, { id: 'drop', hours: 2 / 60, resume: false }, {
+    now: () => epoch + tick, monotonic: () => tick, pause: async (ms) => { tick += ms; }, pass,
+    maintain: async () => ({ rechecked: 0, reran: 0 }), cleanHeld: async () => undefined, report: writeReports,
+    metadata: async () => undefined, probe: () => unreachableHosts(fetcher, resolve),
+  });
+  const events = await readEvents(eventPath(root, 'drop', 'shift'));
+  expect(events.filter(({ kind }) => kind.startsWith('network.')).map(({ kind, data }) => [kind, data?.step, data?.waitedMs])).toEqual([
+    ['network.waiting', 'write1', undefined], ['network.restored', 'write1', 45_000],
+  ]);
+  expect(events.filter(({ kind }) => kind === 'shift.pass.completed')).toHaveLength(2);
+  expect(events.at(-1)).toMatchObject({ kind: 'shift.ended', data: { continuous: true } });
+  expect(runTirion).toHaveBeenCalledTimes(1);
+  expect(f.ledger.get(`${target.key}:tirion:1`)).toMatchObject({ status: 'done', result: { attempt: { tirionExit: 75 } } });
+  const firstPass = await readEvents(eventPath(root, 'drop', 'drop-p01'));
+  expect(firstPass.find(({ kind }) => kind === 'decision')?.data).toMatchObject({ outcome: 'held', reason: 'tirion_failed' });
+  expect(await readFile(reports.markdownPath, 'utf8')).toContain('0.75 min waited · 1 drop');
 });
 
 describe('Scout action', () => {

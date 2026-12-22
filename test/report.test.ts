@@ -91,6 +91,7 @@ it('reports a resumed shift with distinct targets, failed passes, maintenance an
     - **Failed passes:** p02
     - **Target bases:** abc0001 → abc0002
     - **Continuity:** Interrupted — resumed after a stop
+    - **Network:** 0 min waited · 0 drops
 
     - **Functions checked:** 3
     - **Tests kept:** 1
