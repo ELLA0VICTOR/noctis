@@ -8,3 +8,8 @@ reports/
 .stryker-tmp/
 runs/private/
 checkpoints/
+/runs/phase1-live2/
+/runs/rehearsal/
+/runs/retry-rehearsal/
+/runs/sonar-pr-crash/
+/runs/sonar-pr-rehearsal/

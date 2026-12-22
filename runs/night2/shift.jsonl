@@ -1,0 +1,301 @@
+{"ts":"2026-12-22T03:12:51.538Z","shift":"night2","run":"shift","seq":1,"kind":"shift.started","data":{"id":"night2","startedAt":"2026-12-22T03:12:51.484Z","plannedEnd":"2026-12-22T09:42:51.484Z","intervalMs":900000,"wat":"22 Dec 2026, 04:12:51 GMT+1","plannedEndWat":"22 Dec 2026, 10:42:51 GMT+1"},"id":"shift:started"}
+{"ts":"2026-12-22T03:12:52.641Z","shift":"night2","run":"shift","seq":2,"kind":"shift.metadata","data":{"gateStatus":"OK","gateSha":"0b76b44b0ee60b23451248e19fbc4afa1e76109a","sonarProjectKey":"ELLA0VICTOR_noctis","targetSonarProjectKey":"ELLA0VICTOR_vpype-js","workflowVersion":"bw-3","tirionVersion":"tirion 0.5.0.983+a793bae22837","omegaVersion":"1.9.0","model":"google:gemini-3.1-flash-lite","forkUrl":"https://github.com/ELLA0VICTOR/vpype-js"}}
+{"ts":"2026-12-22T03:12:52.654Z","shift":"night2","run":"shift","seq":3,"kind":"shift.pass","data":{"pass":"night2-p01","index":1,"wat":"22 Dec 2026, 04:12:52 GMT+1"},"id":"shift:pass:1"}
+{"ts":"2026-12-22T03:25:23.043Z","shift":"night2","run":"shift","seq":4,"kind":"shift.pass.completed","data":{"pass":"night2-p01","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T03:27:49.943Z","shift":"night2","run":"shift","seq":5,"kind":"shift.pass","data":{"pass":"night2-p02","index":2,"wat":"22 Dec 2026, 04:27:49 GMT+1"},"id":"shift:pass:2"}
+{"ts":"2026-12-22T03:39:17.338Z","shift":"night2","run":"shift","seq":6,"kind":"network.waiting","data":{"step":"sonarCheck","target":"t-cff5f8835e2a","pass":"night2-p02","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T03:41:03.761Z","shift":"night2","run":"shift","seq":7,"kind":"network.restored","data":{"step":"sonarCheck","target":"t-cff5f8835e2a","pass":"night2-p02","waitedMs":106998}}
+{"ts":"2026-12-22T03:41:08.464Z","shift":"night2","run":"shift","seq":8,"kind":"shift.pass.completed","data":{"pass":"night2-p02","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T03:42:47.410Z","shift":"night2","run":"shift","seq":9,"kind":"shift.pass","data":{"pass":"night2-p03","index":3,"wat":"22 Dec 2026, 04:42:47 GMT+1"},"id":"shift:pass:3"}
+{"ts":"2026-12-22T03:51:44.329Z","shift":"night2","run":"shift","seq":10,"kind":"shift.pass.completed","data":{"pass":"night2-p03","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T03:57:45.194Z","shift":"night2","run":"shift","seq":11,"kind":"shift.pass","data":{"pass":"night2-p04","index":4,"wat":"22 Dec 2026, 04:57:45 GMT+1"},"id":"shift:pass:4"}
+{"ts":"2026-12-22T03:57:49.152Z","shift":"night2","run":"shift","seq":12,"kind":"network.waiting","data":{"step":"scout","pass":"night2-p04","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T03:59:36.112Z","shift":"night2","run":"shift","seq":13,"kind":"network.restored","data":{"step":"scout","pass":"night2-p04","waitedMs":107038}}
+{"ts":"2026-12-22T03:59:40.044Z","shift":"night2","run":"shift","seq":14,"kind":"network.waiting","data":{"step":"scout","pass":"night2-p04","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T04:01:27.186Z","shift":"night2","run":"shift","seq":15,"kind":"network.restored","data":{"step":"scout","pass":"night2-p04","waitedMs":107609}}
+{"ts":"2026-12-22T04:17:36.847Z","shift":"night2","run":"shift","seq":16,"kind":"shift.pass.completed","data":{"pass":"night2-p04","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T04:17:36.855Z","shift":"night2","run":"shift","seq":17,"kind":"shift.pass","data":{"pass":"night2-p05","index":5,"wat":"22 Dec 2026, 05:17:36 GMT+1"},"id":"shift:pass:5"}
+{"ts":"2026-12-22T04:23:32.592Z","shift":"night2","run":"shift","seq":18,"kind":"network.waiting","data":{"step":"sonarCheck","target":"t-421deebb07d0","pass":"night2-p05","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T04:25:19.343Z","shift":"night2","run":"shift","seq":19,"kind":"network.restored","data":{"step":"sonarCheck","target":"t-421deebb07d0","pass":"night2-p05","waitedMs":107007}}
+{"ts":"2026-12-22T04:34:18.546Z","shift":"night2","run":"shift","seq":20,"kind":"shift.pass.completed","data":{"pass":"night2-p05","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T04:34:18.552Z","shift":"night2","run":"shift","seq":21,"kind":"shift.pass","data":{"pass":"night2-p06","index":6,"wat":"22 Dec 2026, 05:34:18 GMT+1"},"id":"shift:pass:6"}
+{"ts":"2026-12-22T04:45:11.367Z","shift":"night2","run":"shift","seq":22,"kind":"shift.pass.completed","data":{"pass":"night2-p06","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T04:45:11.373Z","shift":"night2","run":"shift","seq":23,"kind":"shift.pass","data":{"pass":"night2-p07","index":7,"wat":"22 Dec 2026, 05:45:11 GMT+1"},"id":"shift:pass:7"}
+{"ts":"2026-12-22T04:54:36.415Z","shift":"night2","run":"shift","seq":24,"kind":"shift.pass.completed","data":{"pass":"night2-p07","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T04:57:37.185Z","shift":"night2","run":"shift","seq":25,"kind":"shift.pass","data":{"pass":"night2-p08","index":8,"wat":"22 Dec 2026, 05:57:37 GMT+1"},"id":"shift:pass:8"}
+{"ts":"2026-12-22T05:05:39.515Z","shift":"night2","run":"shift","seq":26,"kind":"network.waiting","data":{"step":"sonarCheck","target":"t-55ad9a35d447","pass":"night2-p08","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T05:07:26.696Z","shift":"night2","run":"shift","seq":27,"kind":"network.restored","data":{"step":"sonarCheck","target":"t-55ad9a35d447","pass":"night2-p08","waitedMs":107488}}
+{"ts":"2026-12-22T05:07:29.209Z","shift":"night2","run":"shift","seq":28,"kind":"network.waiting","data":{"step":"sonarCheck","target":"t-55ad9a35d447","pass":"night2-p08","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T05:09:16.735Z","shift":"night2","run":"shift","seq":29,"kind":"network.restored","data":{"step":"sonarCheck","target":"t-55ad9a35d447","pass":"night2-p08","waitedMs":107521}}
+{"ts":"2026-12-22T05:18:45.747Z","shift":"night2","run":"shift","seq":30,"kind":"shift.pass.completed","data":{"pass":"night2-p08","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T05:18:45.764Z","shift":"night2","run":"shift","seq":31,"kind":"shift.pass","data":{"pass":"night2-p09","index":9,"wat":"22 Dec 2026, 06:18:45 GMT+1"},"id":"shift:pass:9"}
+{"ts":"2026-12-22T05:23:43.270Z","shift":"night2","run":"shift","seq":32,"kind":"network.waiting","data":{"step":"sonarCheck","target":"t-2783ea4af2ef","pass":"night2-p09","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T05:25:29.871Z","shift":"night2","run":"shift","seq":33,"kind":"network.restored","data":{"step":"sonarCheck","target":"t-2783ea4af2ef","pass":"night2-p09","waitedMs":107069}}
+{"ts":"2026-12-22T05:25:34.789Z","shift":"night2","run":"shift","seq":34,"kind":"shift.pass.completed","data":{"pass":"night2-p09","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T05:27:34.591Z","shift":"night2","run":"shift","seq":35,"kind":"shift.pass","data":{"pass":"night2-p10","index":10,"wat":"22 Dec 2026, 06:27:34 GMT+1"},"id":"shift:pass:10"}
+{"ts":"2026-12-22T05:27:38.120Z","shift":"night2","run":"shift","seq":36,"kind":"network.waiting","data":{"step":"scout","pass":"night2-p10","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T05:29:25.073Z","shift":"night2","run":"shift","seq":37,"kind":"network.restored","data":{"step":"scout","pass":"night2-p10","waitedMs":106954}}
+{"ts":"2026-12-22T05:41:31.030Z","shift":"night2","run":"shift","seq":38,"kind":"shift.pass.completed","data":{"pass":"night2-p10","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T05:42:32.282Z","shift":"night2","run":"shift","seq":39,"kind":"shift.pass","data":{"pass":"night2-p11","index":11,"wat":"22 Dec 2026, 06:42:32 GMT+1"},"id":"shift:pass:11"}
+{"ts":"2026-12-22T05:50:43.496Z","shift":"night2","run":"shift","seq":40,"kind":"shift.pass.completed","data":{"pass":"night2-p11","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T05:57:32.032Z","shift":"night2","run":"shift","seq":41,"kind":"shift.pass","data":{"pass":"night2-p12","index":12,"wat":"22 Dec 2026, 06:57:32 GMT+1"},"id":"shift:pass:12"}
+{"ts":"2026-12-22T06:14:55.060Z","shift":"night2","run":"shift","seq":42,"kind":"network.waiting","data":{"step":"sonarCheck","target":"t-8ac7d9113ca5","pass":"night2-p12","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T06:16:42.140Z","shift":"night2","run":"shift","seq":43,"kind":"network.restored","data":{"step":"sonarCheck","target":"t-8ac7d9113ca5","pass":"night2-p12","waitedMs":107586}}
+{"ts":"2026-12-22T06:16:47.713Z","shift":"night2","run":"shift","seq":44,"kind":"shift.pass.completed","data":{"pass":"night2-p12","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T06:16:47.728Z","shift":"night2","run":"shift","seq":45,"kind":"shift.pass","data":{"pass":"night2-p13","index":13,"wat":"22 Dec 2026, 07:16:47 GMT+1"},"id":"shift:pass:13"}
+{"ts":"2026-12-22T06:26:55.993Z","shift":"night2","run":"shift","seq":46,"kind":"network.waiting","data":{"step":"sonarCheck","target":"t-a4c2f5206deb","pass":"night2-p13","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T06:28:43.947Z","shift":"night2","run":"shift","seq":47,"kind":"network.restored","data":{"step":"sonarCheck","target":"t-a4c2f5206deb","pass":"night2-p13","waitedMs":107959}}
+{"ts":"2026-12-22T06:38:45.332Z","shift":"night2","run":"shift","seq":48,"kind":"shift.pass.completed","data":{"pass":"night2-p13","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T06:38:45.413Z","shift":"night2","run":"shift","seq":49,"kind":"shift.pass","data":{"pass":"night2-p14","index":14,"wat":"22 Dec 2026, 07:38:45 GMT+1"},"id":"shift:pass:14"}
+{"ts":"2026-12-22T06:46:57.280Z","shift":"night2","run":"shift","seq":50,"kind":"shift.pass.completed","data":{"pass":"night2-p14","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T06:46:57.300Z","shift":"night2","run":"shift","seq":51,"kind":"shift.pass","data":{"pass":"night2-p15","index":15,"wat":"22 Dec 2026, 07:46:57 GMT+1"},"id":"shift:pass:15"}
+{"ts":"2026-12-22T06:53:38.970Z","shift":"night2","run":"shift","seq":52,"kind":"shift.pass.completed","data":{"pass":"night2-p15","considered":2,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T06:57:30.340Z","shift":"night2","run":"shift","seq":53,"kind":"shift.pass","data":{"pass":"night2-p16","index":16,"wat":"22 Dec 2026, 07:57:30 GMT+1"},"id":"shift:pass:16"}
+{"ts":"2026-12-22T06:59:58.809Z","shift":"night2","run":"shift","seq":54,"kind":"network.waiting","data":{"step":"sonarCheck","target":"t-6f3baf933d7d","pass":"night2-p16","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T07:01:46.400Z","shift":"night2","run":"shift","seq":55,"kind":"network.restored","data":{"step":"sonarCheck","target":"t-6f3baf933d7d","pass":"night2-p16","waitedMs":107591}}
+{"ts":"2026-12-22T07:01:48.996Z","shift":"night2","run":"shift","seq":56,"kind":"network.waiting","data":{"step":"sonarCheck","target":"t-6f3baf933d7d","pass":"night2-p16","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T07:03:36.809Z","shift":"night2","run":"shift","seq":57,"kind":"network.restored","data":{"step":"sonarCheck","target":"t-6f3baf933d7d","pass":"night2-p16","waitedMs":107816}}
+{"ts":"2026-12-22T07:03:44.813Z","shift":"night2","run":"shift","seq":58,"kind":"shift.pass.completed","data":{"pass":"night2-p16","considered":1,"rechecked":0,"reran":0}}
+{"ts":"2026-12-22T07:12:28.115Z","shift":"night2","run":"shift","seq":59,"kind":"shift.pass","data":{"pass":"night2-p17","index":17,"wat":"22 Dec 2026, 08:12:28 GMT+1"},"id":"shift:pass:17"}
+{"ts":"2026-12-22T07:12:39.733Z","shift":"night2","run":"shift","seq":60,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:12:43.993Z","shift":"night2","run":"shift","seq":61,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:12:48.132Z","shift":"night2","run":"shift","seq":62,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:12:52.562Z","shift":"night2","run":"shift","seq":63,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:32.404Z","shift":"night2","run":"shift","seq":64,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:36.461Z","shift":"night2","run":"shift","seq":65,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:40.396Z","shift":"night2","run":"shift","seq":66,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:44.429Z","shift":"night2","run":"shift","seq":67,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:12.678Z","shift":"night2","run":"shift","seq":68,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:16.662Z","shift":"night2","run":"shift","seq":69,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:20.803Z","shift":"night2","run":"shift","seq":70,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:24.924Z","shift":"night2","run":"shift","seq":71,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:28.920Z","shift":"night2","run":"shift","seq":72,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:32.999Z","shift":"night2","run":"shift","seq":73,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:37.008Z","shift":"night2","run":"shift","seq":74,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:41.133Z","shift":"night2","run":"shift","seq":75,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:45.116Z","shift":"night2","run":"shift","seq":76,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:49.337Z","shift":"night2","run":"shift","seq":77,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:53.911Z","shift":"night2","run":"shift","seq":78,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:13:58.438Z","shift":"night2","run":"shift","seq":79,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:14:03.077Z","shift":"night2","run":"shift","seq":80,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:14:03.088Z","shift":"night2","run":"shift","seq":81,"kind":"shift.pass.completed","data":{"pass":"night2-p17","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T07:27:26.521Z","shift":"night2","run":"shift","seq":82,"kind":"shift.pass","data":{"pass":"night2-p18","index":18,"wat":"22 Dec 2026, 08:27:26 GMT+1"},"id":"shift:pass:18"}
+{"ts":"2026-12-22T07:27:39.492Z","shift":"night2","run":"shift","seq":83,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:27:43.651Z","shift":"night2","run":"shift","seq":84,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:27:48.146Z","shift":"night2","run":"shift","seq":85,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:27:53.085Z","shift":"night2","run":"shift","seq":86,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:27:57.546Z","shift":"night2","run":"shift","seq":87,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:01.807Z","shift":"night2","run":"shift","seq":88,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:05.733Z","shift":"night2","run":"shift","seq":89,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:45.807Z","shift":"night2","run":"shift","seq":90,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:13.963Z","shift":"night2","run":"shift","seq":91,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:18.154Z","shift":"night2","run":"shift","seq":92,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:22.520Z","shift":"night2","run":"shift","seq":93,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:26.470Z","shift":"night2","run":"shift","seq":94,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:30.589Z","shift":"night2","run":"shift","seq":95,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:34.529Z","shift":"night2","run":"shift","seq":96,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:29:14.204Z","shift":"night2","run":"shift","seq":97,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:29:18.279Z","shift":"night2","run":"shift","seq":98,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:29:22.434Z","shift":"night2","run":"shift","seq":99,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:50.811Z","shift":"night2","run":"shift","seq":100,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:55.179Z","shift":"night2","run":"shift","seq":101,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:28:59.738Z","shift":"night2","run":"shift","seq":102,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:29:04.320Z","shift":"night2","run":"shift","seq":103,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:29:04.332Z","shift":"night2","run":"shift","seq":104,"kind":"shift.pass.completed","data":{"pass":"night2-p18","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T07:42:25.339Z","shift":"night2","run":"shift","seq":105,"kind":"shift.pass","data":{"pass":"night2-p19","index":19,"wat":"22 Dec 2026, 08:42:25 GMT+1"},"id":"shift:pass:19"}
+{"ts":"2026-12-22T07:43:13.660Z","shift":"night2","run":"shift","seq":106,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:42:43.345Z","shift":"night2","run":"shift","seq":107,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:42:49.461Z","shift":"night2","run":"shift","seq":108,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:42:54.480Z","shift":"night2","run":"shift","seq":109,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:42:58.655Z","shift":"night2","run":"shift","seq":110,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:02.773Z","shift":"night2","run":"shift","seq":111,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:06.771Z","shift":"night2","run":"shift","seq":112,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:11.953Z","shift":"night2","run":"shift","seq":113,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:19.209Z","shift":"night2","run":"shift","seq":114,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:23.987Z","shift":"night2","run":"shift","seq":115,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:28.975Z","shift":"night2","run":"shift","seq":116,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:33.442Z","shift":"night2","run":"shift","seq":117,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:37.412Z","shift":"night2","run":"shift","seq":118,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:41.343Z","shift":"night2","run":"shift","seq":119,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:46.221Z","shift":"night2","run":"shift","seq":120,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:50.651Z","shift":"night2","run":"shift","seq":121,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:54.609Z","shift":"night2","run":"shift","seq":122,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:43:58.779Z","shift":"night2","run":"shift","seq":123,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:44:03.730Z","shift":"night2","run":"shift","seq":124,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:44:10.531Z","shift":"night2","run":"shift","seq":125,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:44:18.018Z","shift":"night2","run":"shift","seq":126,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:44:18.031Z","shift":"night2","run":"shift","seq":127,"kind":"shift.pass.completed","data":{"pass":"night2-p19","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T07:57:24.702Z","shift":"night2","run":"shift","seq":128,"kind":"shift.pass","data":{"pass":"night2-p20","index":20,"wat":"22 Dec 2026, 08:57:24 GMT+1"},"id":"shift:pass:20"}
+{"ts":"2026-12-22T07:57:37.020Z","shift":"night2","run":"shift","seq":129,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:57:41.179Z","shift":"night2","run":"shift","seq":130,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:57:45.803Z","shift":"night2","run":"shift","seq":131,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:57:50.322Z","shift":"night2","run":"shift","seq":132,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:57:54.603Z","shift":"night2","run":"shift","seq":133,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:57:59.156Z","shift":"night2","run":"shift","seq":134,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:03.475Z","shift":"night2","run":"shift","seq":135,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:08.238Z","shift":"night2","run":"shift","seq":136,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:12.712Z","shift":"night2","run":"shift","seq":137,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:16.938Z","shift":"night2","run":"shift","seq":138,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:21.519Z","shift":"night2","run":"shift","seq":139,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:25.170Z","shift":"night2","run":"shift","seq":140,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:27.521Z","shift":"night2","run":"shift","seq":141,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:31.778Z","shift":"night2","run":"shift","seq":142,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:35.878Z","shift":"night2","run":"shift","seq":143,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:40.346Z","shift":"night2","run":"shift","seq":144,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:44.520Z","shift":"night2","run":"shift","seq":145,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:48.583Z","shift":"night2","run":"shift","seq":146,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:53.170Z","shift":"night2","run":"shift","seq":147,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:58:57.791Z","shift":"night2","run":"shift","seq":148,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:59:02.496Z","shift":"night2","run":"shift","seq":149,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T07:59:02.507Z","shift":"night2","run":"shift","seq":150,"kind":"shift.pass.completed","data":{"pass":"night2-p20","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T08:12:23.471Z","shift":"night2","run":"shift","seq":151,"kind":"shift.pass","data":{"pass":"night2-p21","index":21,"wat":"22 Dec 2026, 09:12:23 GMT+1"},"id":"shift:pass:21"}
+{"ts":"2026-12-22T08:12:35.404Z","shift":"night2","run":"shift","seq":152,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:12:39.564Z","shift":"night2","run":"shift","seq":153,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:12:43.931Z","shift":"night2","run":"shift","seq":154,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:12:48.438Z","shift":"night2","run":"shift","seq":155,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:12:52.602Z","shift":"night2","run":"shift","seq":156,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:12:56.615Z","shift":"night2","run":"shift","seq":157,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:01.337Z","shift":"night2","run":"shift","seq":158,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:05.293Z","shift":"night2","run":"shift","seq":159,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:09.443Z","shift":"night2","run":"shift","seq":160,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:14.228Z","shift":"night2","run":"shift","seq":161,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:55.040Z","shift":"night2","run":"shift","seq":162,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:25.761Z","shift":"night2","run":"shift","seq":163,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:30.764Z","shift":"night2","run":"shift","seq":164,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:35.005Z","shift":"night2","run":"shift","seq":165,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:14:15.057Z","shift":"night2","run":"shift","seq":166,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:43.929Z","shift":"night2","run":"shift","seq":167,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:47.824Z","shift":"night2","run":"shift","seq":168,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:13:52.006Z","shift":"night2","run":"shift","seq":169,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:14:33.206Z","shift":"night2","run":"shift","seq":170,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:14:38.501Z","shift":"night2","run":"shift","seq":171,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:14:43.518Z","shift":"night2","run":"shift","seq":172,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:14:43.530Z","shift":"night2","run":"shift","seq":173,"kind":"shift.pass.completed","data":{"pass":"night2-p21","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T08:27:21.456Z","shift":"night2","run":"shift","seq":174,"kind":"shift.pass","data":{"pass":"night2-p22","index":22,"wat":"22 Dec 2026, 09:27:21 GMT+1"},"id":"shift:pass:22"}
+{"ts":"2026-12-22T08:27:33.506Z","shift":"night2","run":"shift","seq":175,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:27:38.492Z","shift":"night2","run":"shift","seq":176,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:27:42.695Z","shift":"night2","run":"shift","seq":177,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:27:47.308Z","shift":"night2","run":"shift","seq":178,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:27:51.535Z","shift":"night2","run":"shift","seq":179,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:31.438Z","shift":"night2","run":"shift","seq":180,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:01.242Z","shift":"night2","run":"shift","seq":181,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:06.182Z","shift":"night2","run":"shift","seq":182,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:10.231Z","shift":"night2","run":"shift","seq":183,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:14.499Z","shift":"night2","run":"shift","seq":184,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:18.606Z","shift":"night2","run":"shift","seq":185,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:23.105Z","shift":"night2","run":"shift","seq":186,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:27.485Z","shift":"night2","run":"shift","seq":187,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:32.639Z","shift":"night2","run":"shift","seq":188,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:36.883Z","shift":"night2","run":"shift","seq":189,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:41.409Z","shift":"night2","run":"shift","seq":190,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:46.166Z","shift":"night2","run":"shift","seq":191,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:50.602Z","shift":"night2","run":"shift","seq":192,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:28:56.160Z","shift":"night2","run":"shift","seq":193,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:29:00.839Z","shift":"night2","run":"shift","seq":194,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:29:41.477Z","shift":"night2","run":"shift","seq":195,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:29:05.795Z","shift":"night2","run":"shift","seq":196,"kind":"shift.pass.completed","data":{"pass":"night2-p22","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T08:42:20.348Z","shift":"night2","run":"shift","seq":197,"kind":"shift.pass","data":{"pass":"night2-p23","index":23,"wat":"22 Dec 2026, 09:42:20 GMT+1"},"id":"shift:pass:23"}
+{"ts":"2026-12-22T08:42:37.163Z","shift":"night2","run":"shift","seq":198,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:42:43.903Z","shift":"night2","run":"shift","seq":199,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:42:48.701Z","shift":"night2","run":"shift","seq":200,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:42:54.178Z","shift":"night2","run":"shift","seq":201,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:42:59.100Z","shift":"night2","run":"shift","seq":202,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:43:04.184Z","shift":"night2","run":"shift","seq":203,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:43:44.556Z","shift":"night2","run":"shift","seq":204,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:43:49.212Z","shift":"night2","run":"shift","seq":205,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:43:53.753Z","shift":"night2","run":"shift","seq":206,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:43:58.356Z","shift":"night2","run":"shift","seq":207,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:44:03.025Z","shift":"night2","run":"shift","seq":208,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:44:07.724Z","shift":"night2","run":"shift","seq":209,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:44:12.388Z","shift":"night2","run":"shift","seq":210,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:44:17.030Z","shift":"night2","run":"shift","seq":211,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:43:45.883Z","shift":"night2","run":"shift","seq":212,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:43:50.629Z","shift":"night2","run":"shift","seq":213,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:43:55.283Z","shift":"night2","run":"shift","seq":214,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:44:35.827Z","shift":"night2","run":"shift","seq":215,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:44:40.899Z","shift":"night2","run":"shift","seq":216,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:44:46.118Z","shift":"night2","run":"shift","seq":217,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:44:15.537Z","shift":"night2","run":"shift","seq":218,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:44:15.555Z","shift":"night2","run":"shift","seq":219,"kind":"shift.pass.completed","data":{"pass":"night2-p23","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T08:57:20.020Z","shift":"night2","run":"shift","seq":220,"kind":"shift.pass","data":{"pass":"night2-p24","index":24,"wat":"22 Dec 2026, 09:57:19 GMT+1"},"id":"shift:pass:24"}
+{"ts":"2026-12-22T08:57:27.097Z","shift":"night2","run":"shift","seq":221,"kind":"network.waiting","data":{"step":"scout","pass":"night2-p24","hosts":["sonarcloud.io"]}}
+{"ts":"2026-12-22T08:59:14.932Z","shift":"night2","run":"shift","seq":222,"kind":"network.restored","data":{"step":"scout","pass":"night2-p24","waitedMs":107841}}
+{"ts":"2026-12-22T08:59:26.180Z","shift":"night2","run":"shift","seq":223,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:59:31.623Z","shift":"night2","run":"shift","seq":224,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:59:36.840Z","shift":"night2","run":"shift","seq":225,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:59:42.223Z","shift":"night2","run":"shift","seq":226,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:59:47.438Z","shift":"night2","run":"shift","seq":227,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:59:52.468Z","shift":"night2","run":"shift","seq":228,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T08:59:57.392Z","shift":"night2","run":"shift","seq":229,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:02.986Z","shift":"night2","run":"shift","seq":230,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:08.623Z","shift":"night2","run":"shift","seq":231,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:14.625Z","shift":"night2","run":"shift","seq":232,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:20.818Z","shift":"night2","run":"shift","seq":233,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:26.452Z","shift":"night2","run":"shift","seq":234,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:31.517Z","shift":"night2","run":"shift","seq":235,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:36.554Z","shift":"night2","run":"shift","seq":236,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:41.494Z","shift":"night2","run":"shift","seq":237,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:47.596Z","shift":"night2","run":"shift","seq":238,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:53.501Z","shift":"night2","run":"shift","seq":239,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:00:58.364Z","shift":"night2","run":"shift","seq":240,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:01:04.180Z","shift":"night2","run":"shift","seq":241,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:01:09.812Z","shift":"night2","run":"shift","seq":242,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:01:15.395Z","shift":"night2","run":"shift","seq":243,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:01:15.409Z","shift":"night2","run":"shift","seq":244,"kind":"shift.pass.completed","data":{"pass":"night2-p24","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T09:12:17.677Z","shift":"night2","run":"shift","seq":245,"kind":"shift.pass","data":{"pass":"night2-p25","index":25,"wat":"22 Dec 2026, 10:12:17 GMT+1"},"id":"shift:pass:25"}
+{"ts":"2026-12-22T09:12:39.289Z","shift":"night2","run":"shift","seq":246,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:12:47.803Z","shift":"night2","run":"shift","seq":247,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:12:56.339Z","shift":"night2","run":"shift","seq":248,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:02.311Z","shift":"night2","run":"shift","seq":249,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:07.642Z","shift":"night2","run":"shift","seq":250,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:13.333Z","shift":"night2","run":"shift","seq":251,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:18.303Z","shift":"night2","run":"shift","seq":252,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:23.310Z","shift":"night2","run":"shift","seq":253,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:28.797Z","shift":"night2","run":"shift","seq":254,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:33.887Z","shift":"night2","run":"shift","seq":255,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:38.939Z","shift":"night2","run":"shift","seq":256,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:44.092Z","shift":"night2","run":"shift","seq":257,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:48.846Z","shift":"night2","run":"shift","seq":258,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:53.697Z","shift":"night2","run":"shift","seq":259,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:13:58.674Z","shift":"night2","run":"shift","seq":260,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:14:03.563Z","shift":"night2","run":"shift","seq":261,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:14:08.399Z","shift":"night2","run":"shift","seq":262,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:14:13.201Z","shift":"night2","run":"shift","seq":263,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:14:18.783Z","shift":"night2","run":"shift","seq":264,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:14:24.225Z","shift":"night2","run":"shift","seq":265,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:14:29.878Z","shift":"night2","run":"shift","seq":266,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:14:29.907Z","shift":"night2","run":"shift","seq":267,"kind":"shift.pass.completed","data":{"pass":"night2-p25","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T09:27:16.818Z","shift":"night2","run":"shift","seq":268,"kind":"shift.pass","data":{"pass":"night2-p26","index":26,"wat":"22 Dec 2026, 10:27:16 GMT+1"},"id":"shift:pass:26"}
+{"ts":"2026-12-22T09:28:21.057Z","shift":"night2","run":"shift","seq":269,"kind":"maintenance.tests","target":"t-3068952abd7b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:28:46.013Z","shift":"night2","run":"shift","seq":270,"kind":"maintenance.tests","target":"t-5ccafc8a202b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:29:17.787Z","shift":"night2","run":"shift","seq":271,"kind":"maintenance.tests","target":"t-cff5f8835e2a","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:29:41.418Z","shift":"night2","run":"shift","seq":272,"kind":"maintenance.tests","target":"t-152355993764","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:30:06.725Z","shift":"night2","run":"shift","seq":273,"kind":"maintenance.tests","target":"t-0719c9de591b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:30:24.463Z","shift":"night2","run":"shift","seq":274,"kind":"maintenance.tests","target":"t-6c9496cf1085","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:30:32.774Z","shift":"night2","run":"shift","seq":275,"kind":"maintenance.tests","target":"t-421deebb07d0","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:30:38.752Z","shift":"night2","run":"shift","seq":276,"kind":"maintenance.tests","target":"t-09d8a8e9f402","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:30:43.881Z","shift":"night2","run":"shift","seq":277,"kind":"maintenance.tests","target":"t-ce5027e95df1","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:30:49.413Z","shift":"night2","run":"shift","seq":278,"kind":"maintenance.tests","target":"t-134bce3fba5e","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:30:54.557Z","shift":"night2","run":"shift","seq":279,"kind":"maintenance.tests","target":"t-55ad9a35d447","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:30:58.708Z","shift":"night2","run":"shift","seq":280,"kind":"maintenance.tests","target":"t-7e1cf8744077","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:06.014Z","shift":"night2","run":"shift","seq":281,"kind":"maintenance.tests","target":"t-2783ea4af2ef","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:10.632Z","shift":"night2","run":"shift","seq":282,"kind":"maintenance.tests","target":"t-3759447118c9","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:14.813Z","shift":"night2","run":"shift","seq":283,"kind":"maintenance.tests","target":"t-1adef34a8d2b","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:18.894Z","shift":"night2","run":"shift","seq":284,"kind":"maintenance.tests","target":"t-8ac7d9113ca5","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:23.116Z","shift":"night2","run":"shift","seq":285,"kind":"maintenance.tests","target":"t-a4c2f5206deb","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:27.281Z","shift":"night2","run":"shift","seq":286,"kind":"maintenance.tests","target":"t-bf794b7b4623","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:31.676Z","shift":"night2","run":"shift","seq":287,"kind":"maintenance.tests","target":"t-a0591b3ab4cf","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:36.203Z","shift":"night2","run":"shift","seq":288,"kind":"maintenance.tests","target":"t-7dedc6b96fc6","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:40.726Z","shift":"night2","run":"shift","seq":289,"kind":"maintenance.tests","target":"t-6f3baf933d7d","data":{"result":"passed","repeats":3}}
+{"ts":"2026-12-22T09:31:40.737Z","shift":"night2","run":"shift","seq":290,"kind":"shift.pass.completed","data":{"pass":"night2-p26","considered":0,"rechecked":0,"reran":21}}
+{"ts":"2026-12-22T09:42:18.248Z","shift":"night2","run":"shift","seq":291,"kind":"maintenance.cleaned","target":"t-2e397fca4d9c"}
+{"ts":"2026-12-22T09:42:19.346Z","shift":"night2","run":"shift","seq":292,"kind":"maintenance.cleaned","target":"t-e120932eb64e"}
+{"ts":"2026-12-22T09:42:20.291Z","shift":"night2","run":"shift","seq":293,"kind":"maintenance.cleaned","target":"t-50ec4fed80d7"}
+{"ts":"2026-12-22T09:42:21.278Z","shift":"night2","run":"shift","seq":294,"kind":"maintenance.cleaned","target":"t-8f7cdd3b0837"}
+{"ts":"2026-12-22T09:42:21.486Z","shift":"night2","run":"shift","seq":295,"kind":"error","target":"t-810208ed4376","data":{"code":"cleanup_held_failed","message":"Git worktree failed (128): fatal: '/home/kolev/noctis/.noctis/work/t-810208ed4376/wt' contains modified or untracked files, use --force to delete it"}}
+{"ts":"2026-12-22T09:42:22.424Z","shift":"night2","run":"shift","seq":296,"kind":"maintenance.cleaned","target":"t-ac129b2041bc"}
+{"ts":"2026-12-22T09:42:23.294Z","shift":"night2","run":"shift","seq":297,"kind":"maintenance.cleaned","target":"t-d4dfe14854df"}
+{"ts":"2026-12-22T09:42:24.128Z","shift":"night2","run":"shift","seq":298,"kind":"maintenance.cleaned","target":"t-6faeca2d1f37"}
+{"ts":"2026-12-22T09:43:00.823Z","shift":"night2","run":"shift","seq":299,"kind":"maintenance.cleaned","target":"t-60b1144c3b45"}
+{"ts":"2026-12-22T09:42:27.138Z","shift":"night2","run":"shift","seq":300,"kind":"shift.metadata","data":{"gateStatus":"OK","gateSha":"0b76b44b0ee60b23451248e19fbc4afa1e76109a","sonarProjectKey":"ELLA0VICTOR_noctis","targetSonarProjectKey":"ELLA0VICTOR_vpype-js","workflowVersion":"bw-3","tirionVersion":"tirion 0.5.0.983+a793bae22837","omegaVersion":"1.9.0","model":"google:gemini-3.1-flash-lite","forkUrl":"https://github.com/ELLA0VICTOR/vpype-js"}}
+{"ts":"2026-12-22T09:42:27.184Z","shift":"night2","run":"shift","seq":301,"kind":"shift.ended","data":{"endedAt":"2026-12-22T09:42:27.162Z","wat":"22 Dec 2026, 10:42:27 GMT+1","durationMs":23411865,"continuous":true,"passes":26,"kept":21,"held":10},"id":"shift:ended"}
