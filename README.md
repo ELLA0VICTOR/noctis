@@ -75,6 +75,8 @@ In PR mode, `drill` pauses during the Sonar wait after opening the PR, if analys
 
 ## Overnight
 
+[`night1` is preserved but not counted](runs/night1/report.md). A network drop was reported around 22:42 WAT; the [original log](runs/night1/shift.jsonl) shows the process continued without a resume and ended at 00:58 WAT. The final Sonar metadata was unavailable.
+
 At **21:30 WAT**, in the WSL host terminal:
 
 ```bash
