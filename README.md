@@ -20,7 +20,8 @@
 
 <p align="center">
   <a href="https://youtu.be/JiyTyEkPU6I">Watch the demo</a> |
-  <a href="runs/night2/report.md">Morning Report</a> |
+  <a href="https://ella0victor.github.io/noctis/runs/night2/report.html">Morning Report</a> |
+  <a href="runs/night2/report.html">Raw HTML file</a> |
   <a href="runs/night2/shift.jsonl">6-hour log</a> |
   <a href="#pull-the-plug-yourself">Pull the plug yourself</a> |
   <a href="https://sonarcloud.io/dashboard?id=ELLA0VICTOR_noctis">SonarQube</a>
@@ -33,7 +34,7 @@ A passing test suite can still miss a bug. Mutation testing means making a small
 ## Judge path
 
 1. **2:21:** [Watch the demo](https://youtu.be/JiyTyEkPU6I).
-2. **About 30 seconds:** [Open the Morning Report](runs/night2/report.md) and skim the first screen.
+2. **About 30 seconds:** [Open the Morning Report](https://ella0victor.github.io/noctis/runs/night2/report.html) and skim the first screen.
 3. **About 30 seconds:** [Open PR #35](https://github.com/ELLA0VICTOR/vpype-js/pull/35) and check the test-only diff and counts.
 4. **About 15 seconds:** [Open the entry's Sonar gate](https://sonarcloud.io/dashboard?id=ELLA0VICTOR_noctis).
 5. **Allow several minutes after setup:** [Run the drill](#pull-the-plug-yourself). It includes a 60-second pause plus test and Stryker runs.
