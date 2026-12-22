@@ -32,3 +32,33 @@ The old probe resolved four hosts and sent an unauthenticated `HEAD /` to each, 
 ```
 
 The fix stops an isolated Sonar probe failure from invoking the shift's long network backoff. Sonar's actual requests still retry and use the existing pending/hold handling; they must still verify the exact PR head against the unchanged quality gate. Other failed hosts can still trigger network backoff. The local drill does not use the shift-wide recovery loop and does not publish a PR.
+
+## Coverage measured after the shift, locally
+
+**Measured after the shift, locally** — not values from the Morning Report. In a disposable clone, the target's full Vitest suite ran on base [`31d10769805e5cc9aa2523f22bdc1c2a9eaa2a0a`](https://github.com/ELLA0VICTOR/vpype-js/commit/31d10769805e5cc9aa2523f22bdc1c2a9eaa2a0a) and separately on each of the 21 exact PR heads. Each head differs from the base only in the test file recorded in the decision. Using the [fork's coverage workflow](https://github.com/ELLA0VICTOR/vpype-js/blob/31d10769805e5cc9aa2523f22bdc1c2a9eaa2a0a/.github/workflows/noctis-coverage.yml) (`@vitest/coverage-v8@2.1.9`, `npm test -- --coverage --coverage.include='src/**/*.ts' --coverage.reporter=lcov`), we divided LCOV hit lines (`LH`) by executable lines (`LF`) for each target's **whole file**, not just the function.
+
+Local file line coverage ranged from **25.00–99.17% at base** and **81.05–100.00% at the PR heads**. Some tests caught new mutations without exercising any new lines. SonarQube Cloud had no file-scoped coverage value for these PRs, but returned a project-wide `coverage` measure for each PR at its recorded head. The last column is that distinct metric; it is not a per-file measure or a gate threshold.
+
+| Target file · function | Pull request · head | Local base line coverage | Local PR line coverage | Sonar PR project coverage |
+|---|---|---:|---:|---:|
+| `src/svg/style.ts` · `parseSvgLength` | [#28](https://github.com/ELLA0VICTOR/vpype-js/pull/28) · `0b447947` | 89.61% (69/77) | 96.10% (74/77) | 87.2% |
+| `src/config.ts` · `getPenConfig` | [#29](https://github.com/ELLA0VICTOR/vpype-js/pull/29) · `f5aebc8b` | 86.92% (93/107) | 86.92% (93/107) | 87.0% |
+| `src/config.ts` · `getPlotterList` | [#30](https://github.com/ELLA0VICTOR/vpype-js/pull/30) · `19715ee1` | 86.92% (93/107) | 88.79% (95/107) | 87.1% |
+| `src/svg/shapes.ts` · `shapeToSegments` | [#31](https://github.com/ELLA0VICTOR/vpype-js/pull/31) · `1509e219` | 99.17% (120/121) | 100.00% (121/121) | 87.1% |
+| `src/config.ts` · `paperConfigFromSize` | [#32](https://github.com/ELLA0VICTOR/vpype-js/pull/32) · `071132a2` | 86.92% (93/107) | 88.79% (95/107) | 87.1% |
+| `src/svg/transform.ts` · `parseTransform` | [#33](https://github.com/ELLA0VICTOR/vpype-js/pull/33) · `138f58c3` | 89.36% (84/94) | 96.81% (91/94) | 87.1% |
+| `src/svg/transform.ts` · `multiply` | [#34](https://github.com/ELLA0VICTOR/vpype-js/pull/34) · `1a7763e5` | 89.36% (84/94) | 89.36% (84/94) | 87.0% |
+| `src/svg/transform.ts` · `viewboxTransform` | [#35](https://github.com/ELLA0VICTOR/vpype-js/pull/35) · `76bbfab8` | 89.36% (84/94) | 91.49% (86/94) | 87.1% |
+| `src/svg/transform.ts` · `scaleFactorX` | [#36](https://github.com/ELLA0VICTOR/vpype-js/pull/36) · `743086e7` | 89.36% (84/94) | 89.36% (84/94) | 87.0% |
+| `src/svg/transform.ts` · `isIdentity` | [#37](https://github.com/ELLA0VICTOR/vpype-js/pull/37) · `4b844131` | 89.36% (84/94) | 89.36% (84/94) | 87.0% |
+| `src/primitives.ts` · `arc` | [#38](https://github.com/ELLA0VICTOR/vpype-js/pull/38) · `44c83411` | 81.05% (77/95) | 81.05% (77/95) | 87.0% |
+| `src/primitives.ts` · `rect` | [#39](https://github.com/ELLA0VICTOR/vpype-js/pull/39) · `c829eafb` | 81.05% (77/95) | 97.89% (93/95) | 87.2% |
+| `src/primitives.ts` · `ellipse` | [#40](https://github.com/ELLA0VICTOR/vpype-js/pull/40) · `91fbbb9b` | 81.05% (77/95) | 83.16% (79/95) | 87.0% |
+| `src/types.ts` · `pointCount` | [#41](https://github.com/ELLA0VICTOR/vpype-js/pull/41) · `14f8ba75` | 87.50% (42/48) | 87.50% (42/48) | 87.0% |
+| `src/types.ts` · `asLine` | [#42](https://github.com/ELLA0VICTOR/vpype-js/pull/42) · `ee790ec2` | 87.50% (42/48) | 100.00% (48/48) | 87.1% |
+| `src/metadata.ts` · `coerceSystemField` | [#43](https://github.com/ELLA0VICTOR/vpype-js/pull/43) · `9889375c` | 92.52% (99/107) | 92.52% (99/107) | 87.1% |
+| `src/metadata.ts` · `isSystemField` | [#44](https://github.com/ELLA0VICTOR/vpype-js/pull/44) · `577041a8` | 92.52% (99/107) | 100.00% (107/107) | 87.1% |
+| `src/svg/xml.ts` · `parseSvgXml` | [#45](https://github.com/ELLA0VICTOR/vpype-js/pull/45) · `68a4abe5` | 93.94% (31/33) | 100.00% (33/33) | 87.0% |
+| `src/ops/reloop.ts` · `reloop` | [#46](https://github.com/ELLA0VICTOR/vpype-js/pull/46) · `3d7f1222` | 25.00% (1/4) | 100.00% (4/4) | 87.2% |
+| `src/ops/simple.ts` · `lineshuffle` | [#47](https://github.com/ELLA0VICTOR/vpype-js/pull/47) · `49e9683e` | 90.00% (27/30) | 100.00% (30/30) | 87.1% |
+| `src/ops/simple.ts` · `circlecrop` | [#48](https://github.com/ELLA0VICTOR/vpype-js/pull/48) · `8332837c` | 90.00% (27/30) | 90.00% (27/30) | 87.0% |
