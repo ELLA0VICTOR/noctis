@@ -46,8 +46,9 @@ git clone https://github.com/ELLA0VICTOR/vpype-js.git "$JUDGE/vpype-js"
 cd "$JUDGE/noctis"
 npm ci
 export PATH="$PWD/bin:$PATH"
-git -C "$JUDGE/vpype-js" config --local user.name 'Noctis Drill'
-git -C "$JUDGE/vpype-js" config --local user.email 'noctis-drill@users.noreply.github.com'
+# Noctis reads the author from this checkout, not from the target clone.
+git config --local user.name 'Noctis Drill'
+git config --local user.email 'noctis-drill@users.noreply.github.com'
 node --input-type=module - <<'EOF'
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
