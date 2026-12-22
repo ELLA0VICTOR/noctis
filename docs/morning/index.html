@@ -4,875 +4,154 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noctis | The Morning Report</title>
+<title>Noctis Morning Report</title>
 <style>
-  :root { color-scheme: dark; --bg: #0B0B0C; --paper: #f4f1ea; --muted: #bebbc5; --rule: #393941; --old: #A5CAFF; --new: #FFC46B; --missed: #37373D; }
+  :root { color-scheme: dark; --bg: #0B0B0C; --text: #e8e8eb; --muted: #b9bac1; --line: #414147; --link: #aec4df; }
   *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--paper); font: 1rem/1.6 system-ui, sans-serif; }
-  .wrap { width: min(100% - 2rem, 67rem); margin-inline: auto; }
-  .mast { display: flex; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; padding-block: .85rem; border-bottom: 1px solid var(--rule); }
-  .kicker { color: var(--new); font-size: .75rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
-  .mast span:last-child { color: var(--muted); }
-  header { padding-block: clamp(1.6rem, 5vw, 3.4rem) 1.5rem; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
+  main { width: min(100% - 2rem, 66rem); margin: 1.75rem auto 2.5rem; }
   h1, h2, p { margin: 0; }
-  h1, h2 { font-family: Georgia, serif; font-weight: 400; line-height: 1.08; }
-  h1 { font-size: clamp(2.6rem, 7vw, 5.7rem); letter-spacing: -.045em; }
-  h2 { font-size: clamp(1.85rem, 5vw, 3.35rem); letter-spacing: -.035em; }
-  h3 { margin: 0; font-size: 1.05rem; }
-  .lead { margin-block: .8rem; max-width: 39em; font-size: clamp(1.12rem, 2.5vw, 1.4rem); }
-  .note, .hint, footer { color: var(--muted); font-size: .92rem; }
-  a { color: var(--old); text-underline-offset: .18em; }
-  a:hover { color: var(--new); }
-  :focus-visible, [tabindex="-1"]:target { outline: 2px solid var(--new); outline-offset: 3px; }
-  section { border-top: 1px solid var(--rule); padding-block: clamp(1.4rem, 4vw, 2.7rem); }
-  section > p { margin-top: .7rem; max-width: 66ch; }
-  .score { color: var(--new); font-size: clamp(1rem, 2.6vw, 1.35rem); font-weight: 700; }
-  .key, .sky, .reviews, .timeline { padding: 0; margin: 0; list-style: none; }
-  .key { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; margin-block: .55rem .65rem; color: var(--muted); font-size: .88rem; }
-  .key i { display: inline-block; width: .7rem; height: .7rem; margin-inline-end: .35rem; border: 1px solid #85838b; }
-  .old, [data-window="old"] { background: var(--old); fill: var(--old); }
-  .new, [data-window="new"] { background: var(--new); fill: var(--new); }
-  .missed, [data-window="missed"] { background: var(--missed); fill: var(--missed); }
-  .sky { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .45rem clamp(.2rem, 2vw, 1.35rem); margin: .55rem 0 1rem; }
-  .sky a { display: grid; grid-template-rows: 1fr auto; height: 100%; justify-items: center; align-items: end; border-bottom: 1px solid var(--rule); color: var(--muted); text-decoration: none; padding-bottom: .2rem; }
-  .sky a:hover, .sky a:focus-visible { color: var(--new); background: #1c1a17; }
-  .sky svg { display: block; width: min(100%, 4.6rem); height: auto; }
-  .sky span { font-size: .75rem; font-variant-numeric: tabular-nums; }
-  .facade { fill: #1c1c22; stroke: #51515e; stroke-width: 1.2; }
-  .readout { display: none; scroll-margin: 1rem; padding: .85rem; border-left: 3px solid var(--new); background: #1c1a17; overflow-wrap: anywhere; }
-  .readout:target { display: block; }
-  .readout p { margin-block: .2rem; }
-  .readout a + a { margin-inline-start: 1rem; }
-  .reviews { margin-top: 1rem; border-bottom: 1px solid var(--rule); }
-  .reviews li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: baseline; gap: .25rem .75rem; padding: .65rem 0; border-top: 1px solid var(--rule); }
-  .reviews strong, .held small { overflow-wrap: anywhere; }
-  .reviews span { color: var(--muted); }
-  details { margin-top: 1rem; }
-  summary { cursor: pointer; color: var(--old); width: fit-content; padding: .25rem; }
-  .held, .example { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
-  .held article, .example div { background: #17171b; padding: .85rem; border-top: 2px solid var(--rule); }
-  .held p { margin-block: .45rem; }
-  .held small, .example span { display: block; color: var(--muted); }
-  .example { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .example code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--new); }
-  .timeline { margin-top: .8rem; }
-  .timeline li { display: grid; grid-template-columns: 3.5rem 1fr; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--rule); }
-  time { color: var(--new); font-variant-numeric: tabular-nums; }
-  footer { padding-block: 1.2rem 2rem; border-top: 1px solid var(--rule); }
-  footer p + p { margin-top: .5rem; }
-  footer a { display: inline-block; margin-inline-end: .8rem; }
-  @media (min-width: 64rem) {
-    .sky { grid-template-columns: repeat(21, minmax(0, 1fr)); gap: .2rem; }
+  h1 { font-size: 1.5rem; line-height: 1.3; }
+  h2 { margin-bottom: .5rem; font-size: 1.125rem; }
+  p { margin-top: .45rem; }
+  .note { font-size: .9rem; color: var(--muted); }
+  section { margin-top: 1.4rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .925rem; }
+  .summary, .versions { max-width: 36rem; }
+  thead { border-block: 1px solid var(--line); }
+  th, td { padding: .32rem .55rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tbody th { font-weight: 500; }
+  .number { text-align: right; white-space: nowrap; }
+  td.number { font-variant-numeric: tabular-nums; }
+  a { color: var(--link); text-underline-offset: .15em; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  code { font: inherit; overflow-wrap: anywhere; }
+  .mobile-label { display: none; }
+  .links a { display: inline-block; margin-right: 1rem; }
+  @media screen and (max-width: 47rem) {
+    main { margin-top: 1.15rem; }
+    .results, .results tbody { display: block; }
+    .results thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .results tr { display: grid; padding: .55rem 0; }
+    .results tbody tr:first-child { border-top: 1px solid var(--line); }
+    .results tbody th, .results td { display: grid; grid-template-columns: minmax(0, 8.1rem) minmax(0, 1fr); gap: .7rem; padding: .1rem 0; text-align: left; }
+    .mobile-label { display: block; color: var(--muted); font-weight: 400; }
   }
-  @media (max-width: 38rem) {
-    .held, .example { grid-template-columns: 1fr; }
-    .reviews li { grid-template-columns: minmax(0, 1fr) auto; }
-    .reviews strong { grid-column: 1 / -1; }
+  @page { margin: 13mm; }
+  @media print {
+    :root { color-scheme: light; --bg: #fff; --text: #000; --muted: #333; --line: #999; --link: #000; }
+    body { font-size: 10pt; }
+    main { width: auto; margin: 0; }
+    section { margin-top: .8rem; }
+    h1 { font-size: 15pt; }
+    h2 { font-size: 11pt; break-after: avoid; }
+    table, .note { font-size: 9pt; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    th, td { padding: .15rem .35rem; }
+    #kept { table-layout: fixed; }
+    #kept th[scope="col"] { width: 11%; white-space: normal; }
+    #kept th[scope="col"]:nth-child(1) { width: 21%; }
+    #kept th[scope="col"]:nth-child(2) { width: 22%; }
+    #kept th[scope="col"]:nth-child(6) { width: 14%; }
+    #kept th[scope="col"]:nth-child(7) { width: 10%; }
+    section:has(#held) { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="mast kicker"><span>Noctis / Morning report</span><span>Night 2 · Lagos</span></div>
-  <main>
-    <header>
-      <h1>Good morning, Victor.</h1>
-      <p class="lead">I checked 31 functions while you slept. 21 have better tests, 10 I held back, and 21 pull requests are waiting for you.</p>
-      <p class="note">Made after the shift from the original log, so it's easier to read. Nothing in the log was changed. <a href="../../runs/night2/report.html">Original report</a></p>
-    </header>
-    <section aria-labelledby="city-title">
-      <h2 id="city-title">A city of tests</h2>
-      <p class="score">360 before, 619 after, 18 still dark.</p>
-      <p>Each building is a small piece of the program with better tests. Each window is one planted mistake: a temporary change made to see if a test notices it.</p>
-      <ul class="key" role="list" aria-label="Window key">
-        <li><i class="old" aria-hidden="true"></i>Pale blue: already caught</li>
-        <li><i class="new" aria-hidden="true"></i>Warm: newly caught</li>
-        <li><i class="missed" aria-hidden="true"></i>Dark: still missed</li>
-      </ul>
-      <p class="hint" id="skyline" tabindex="-1">Choose a building for its counts and pull request. A test catches a mistake by failing or running out of time.</p>
-      <ul class="sky" role="list" aria-label="Buildings, with a text summary for each" aria-describedby="skyline">
-      <li><a href="#building-35" aria-label="viewboxTransform, 14 to 58 of 60 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="11" y="65" width="68" height="68"/>
-          <rect data-window="old" x="18" y="72" width="5" height="5"/>
-          <rect data-window="old" x="25" y="72" width="5" height="5"/>
-          <rect data-window="old" x="32" y="72" width="5" height="5"/>
-          <rect data-window="old" x="39" y="72" width="5" height="5"/>
-          <rect data-window="old" x="46" y="72" width="5" height="5"/>
-          <rect data-window="old" x="53" y="72" width="5" height="5"/>
-          <rect data-window="old" x="60" y="72" width="5" height="5"/>
-          <rect data-window="old" x="67" y="72" width="5" height="5"/>
-          <rect data-window="old" x="18" y="79" width="5" height="5"/>
-          <rect data-window="old" x="25" y="79" width="5" height="5"/>
-          <rect data-window="old" x="32" y="79" width="5" height="5"/>
-          <rect data-window="old" x="39" y="79" width="5" height="5"/>
-          <rect data-window="old" x="46" y="79" width="5" height="5"/>
-          <rect data-window="old" x="53" y="79" width="5" height="5"/>
-          <rect data-window="new" x="60" y="79" width="5" height="5"/>
-          <rect data-window="new" x="67" y="79" width="5" height="5"/>
-          <rect data-window="new" x="18" y="86" width="5" height="5"/>
-          <rect data-window="new" x="25" y="86" width="5" height="5"/>
-          <rect data-window="new" x="32" y="86" width="5" height="5"/>
-          <rect data-window="new" x="39" y="86" width="5" height="5"/>
-          <rect data-window="new" x="46" y="86" width="5" height="5"/>
-          <rect data-window="new" x="53" y="86" width="5" height="5"/>
-          <rect data-window="new" x="60" y="86" width="5" height="5"/>
-          <rect data-window="new" x="67" y="86" width="5" height="5"/>
-          <rect data-window="new" x="18" y="93" width="5" height="5"/>
-          <rect data-window="new" x="25" y="93" width="5" height="5"/>
-          <rect data-window="new" x="32" y="93" width="5" height="5"/>
-          <rect data-window="new" x="39" y="93" width="5" height="5"/>
-          <rect data-window="new" x="46" y="93" width="5" height="5"/>
-          <rect data-window="new" x="53" y="93" width="5" height="5"/>
-          <rect data-window="new" x="60" y="93" width="5" height="5"/>
-          <rect data-window="new" x="67" y="93" width="5" height="5"/>
-          <rect data-window="new" x="18" y="100" width="5" height="5"/>
-          <rect data-window="new" x="25" y="100" width="5" height="5"/>
-          <rect data-window="new" x="32" y="100" width="5" height="5"/>
-          <rect data-window="new" x="39" y="100" width="5" height="5"/>
-          <rect data-window="new" x="46" y="100" width="5" height="5"/>
-          <rect data-window="new" x="53" y="100" width="5" height="5"/>
-          <rect data-window="new" x="60" y="100" width="5" height="5"/>
-          <rect data-window="new" x="67" y="100" width="5" height="5"/>
-          <rect data-window="new" x="18" y="107" width="5" height="5"/>
-          <rect data-window="new" x="25" y="107" width="5" height="5"/>
-          <rect data-window="new" x="32" y="107" width="5" height="5"/>
-          <rect data-window="new" x="39" y="107" width="5" height="5"/>
-          <rect data-window="new" x="46" y="107" width="5" height="5"/>
-          <rect data-window="new" x="53" y="107" width="5" height="5"/>
-          <rect data-window="new" x="60" y="107" width="5" height="5"/>
-          <rect data-window="new" x="67" y="107" width="5" height="5"/>
-          <rect data-window="new" x="18" y="114" width="5" height="5"/>
-          <rect data-window="new" x="25" y="114" width="5" height="5"/>
-          <rect data-window="new" x="32" y="114" width="5" height="5"/>
-          <rect data-window="new" x="39" y="114" width="5" height="5"/>
-          <rect data-window="new" x="46" y="114" width="5" height="5"/>
-          <rect data-window="new" x="53" y="114" width="5" height="5"/>
-          <rect data-window="new" x="60" y="114" width="5" height="5"/>
-          <rect data-window="new" x="67" y="114" width="5" height="5"/>
-          <rect data-window="new" x="18" y="121" width="5" height="5"/>
-          <rect data-window="new" x="25" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="32" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="39" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#35</span></a></li>
-      <li><a href="#building-31" aria-label="shapeToSegments, 119 to 152 of 154 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="4" y="9" width="82" height="124"/>
-          <rect data-window="old" x="11" y="16" width="5" height="5"/>
-          <rect data-window="old" x="18" y="16" width="5" height="5"/>
-          <rect data-window="old" x="25" y="16" width="5" height="5"/>
-          <rect data-window="old" x="32" y="16" width="5" height="5"/>
-          <rect data-window="old" x="39" y="16" width="5" height="5"/>
-          <rect data-window="old" x="46" y="16" width="5" height="5"/>
-          <rect data-window="old" x="53" y="16" width="5" height="5"/>
-          <rect data-window="old" x="60" y="16" width="5" height="5"/>
-          <rect data-window="old" x="67" y="16" width="5" height="5"/>
-          <rect data-window="old" x="74" y="16" width="5" height="5"/>
-          <rect data-window="old" x="11" y="23" width="5" height="5"/>
-          <rect data-window="old" x="18" y="23" width="5" height="5"/>
-          <rect data-window="old" x="25" y="23" width="5" height="5"/>
-          <rect data-window="old" x="32" y="23" width="5" height="5"/>
-          <rect data-window="old" x="39" y="23" width="5" height="5"/>
-          <rect data-window="old" x="46" y="23" width="5" height="5"/>
-          <rect data-window="old" x="53" y="23" width="5" height="5"/>
-          <rect data-window="old" x="60" y="23" width="5" height="5"/>
-          <rect data-window="old" x="67" y="23" width="5" height="5"/>
-          <rect data-window="old" x="74" y="23" width="5" height="5"/>
-          <rect data-window="old" x="11" y="30" width="5" height="5"/>
-          <rect data-window="old" x="18" y="30" width="5" height="5"/>
-          <rect data-window="old" x="25" y="30" width="5" height="5"/>
-          <rect data-window="old" x="32" y="30" width="5" height="5"/>
-          <rect data-window="old" x="39" y="30" width="5" height="5"/>
-          <rect data-window="old" x="46" y="30" width="5" height="5"/>
-          <rect data-window="old" x="53" y="30" width="5" height="5"/>
-          <rect data-window="old" x="60" y="30" width="5" height="5"/>
-          <rect data-window="old" x="67" y="30" width="5" height="5"/>
-          <rect data-window="old" x="74" y="30" width="5" height="5"/>
-          <rect data-window="old" x="11" y="37" width="5" height="5"/>
-          <rect data-window="old" x="18" y="37" width="5" height="5"/>
-          <rect data-window="old" x="25" y="37" width="5" height="5"/>
-          <rect data-window="old" x="32" y="37" width="5" height="5"/>
-          <rect data-window="old" x="39" y="37" width="5" height="5"/>
-          <rect data-window="old" x="46" y="37" width="5" height="5"/>
-          <rect data-window="old" x="53" y="37" width="5" height="5"/>
-          <rect data-window="old" x="60" y="37" width="5" height="5"/>
-          <rect data-window="old" x="67" y="37" width="5" height="5"/>
-          <rect data-window="old" x="74" y="37" width="5" height="5"/>
-          <rect data-window="old" x="11" y="44" width="5" height="5"/>
-          <rect data-window="old" x="18" y="44" width="5" height="5"/>
-          <rect data-window="old" x="25" y="44" width="5" height="5"/>
-          <rect data-window="old" x="32" y="44" width="5" height="5"/>
-          <rect data-window="old" x="39" y="44" width="5" height="5"/>
-          <rect data-window="old" x="46" y="44" width="5" height="5"/>
-          <rect data-window="old" x="53" y="44" width="5" height="5"/>
-          <rect data-window="old" x="60" y="44" width="5" height="5"/>
-          <rect data-window="old" x="67" y="44" width="5" height="5"/>
-          <rect data-window="old" x="74" y="44" width="5" height="5"/>
-          <rect data-window="old" x="11" y="51" width="5" height="5"/>
-          <rect data-window="old" x="18" y="51" width="5" height="5"/>
-          <rect data-window="old" x="25" y="51" width="5" height="5"/>
-          <rect data-window="old" x="32" y="51" width="5" height="5"/>
-          <rect data-window="old" x="39" y="51" width="5" height="5"/>
-          <rect data-window="old" x="46" y="51" width="5" height="5"/>
-          <rect data-window="old" x="53" y="51" width="5" height="5"/>
-          <rect data-window="old" x="60" y="51" width="5" height="5"/>
-          <rect data-window="old" x="67" y="51" width="5" height="5"/>
-          <rect data-window="old" x="74" y="51" width="5" height="5"/>
-          <rect data-window="old" x="11" y="58" width="5" height="5"/>
-          <rect data-window="old" x="18" y="58" width="5" height="5"/>
-          <rect data-window="old" x="25" y="58" width="5" height="5"/>
-          <rect data-window="old" x="32" y="58" width="5" height="5"/>
-          <rect data-window="old" x="39" y="58" width="5" height="5"/>
-          <rect data-window="old" x="46" y="58" width="5" height="5"/>
-          <rect data-window="old" x="53" y="58" width="5" height="5"/>
-          <rect data-window="old" x="60" y="58" width="5" height="5"/>
-          <rect data-window="old" x="67" y="58" width="5" height="5"/>
-          <rect data-window="old" x="74" y="58" width="5" height="5"/>
-          <rect data-window="old" x="11" y="65" width="5" height="5"/>
-          <rect data-window="old" x="18" y="65" width="5" height="5"/>
-          <rect data-window="old" x="25" y="65" width="5" height="5"/>
-          <rect data-window="old" x="32" y="65" width="5" height="5"/>
-          <rect data-window="old" x="39" y="65" width="5" height="5"/>
-          <rect data-window="old" x="46" y="65" width="5" height="5"/>
-          <rect data-window="old" x="53" y="65" width="5" height="5"/>
-          <rect data-window="old" x="60" y="65" width="5" height="5"/>
-          <rect data-window="old" x="67" y="65" width="5" height="5"/>
-          <rect data-window="old" x="74" y="65" width="5" height="5"/>
-          <rect data-window="old" x="11" y="72" width="5" height="5"/>
-          <rect data-window="old" x="18" y="72" width="5" height="5"/>
-          <rect data-window="old" x="25" y="72" width="5" height="5"/>
-          <rect data-window="old" x="32" y="72" width="5" height="5"/>
-          <rect data-window="old" x="39" y="72" width="5" height="5"/>
-          <rect data-window="old" x="46" y="72" width="5" height="5"/>
-          <rect data-window="old" x="53" y="72" width="5" height="5"/>
-          <rect data-window="old" x="60" y="72" width="5" height="5"/>
-          <rect data-window="old" x="67" y="72" width="5" height="5"/>
-          <rect data-window="old" x="74" y="72" width="5" height="5"/>
-          <rect data-window="old" x="11" y="79" width="5" height="5"/>
-          <rect data-window="old" x="18" y="79" width="5" height="5"/>
-          <rect data-window="old" x="25" y="79" width="5" height="5"/>
-          <rect data-window="old" x="32" y="79" width="5" height="5"/>
-          <rect data-window="old" x="39" y="79" width="5" height="5"/>
-          <rect data-window="old" x="46" y="79" width="5" height="5"/>
-          <rect data-window="old" x="53" y="79" width="5" height="5"/>
-          <rect data-window="old" x="60" y="79" width="5" height="5"/>
-          <rect data-window="old" x="67" y="79" width="5" height="5"/>
-          <rect data-window="old" x="74" y="79" width="5" height="5"/>
-          <rect data-window="old" x="11" y="86" width="5" height="5"/>
-          <rect data-window="old" x="18" y="86" width="5" height="5"/>
-          <rect data-window="old" x="25" y="86" width="5" height="5"/>
-          <rect data-window="old" x="32" y="86" width="5" height="5"/>
-          <rect data-window="old" x="39" y="86" width="5" height="5"/>
-          <rect data-window="old" x="46" y="86" width="5" height="5"/>
-          <rect data-window="old" x="53" y="86" width="5" height="5"/>
-          <rect data-window="old" x="60" y="86" width="5" height="5"/>
-          <rect data-window="old" x="67" y="86" width="5" height="5"/>
-          <rect data-window="old" x="74" y="86" width="5" height="5"/>
-          <rect data-window="old" x="11" y="93" width="5" height="5"/>
-          <rect data-window="old" x="18" y="93" width="5" height="5"/>
-          <rect data-window="old" x="25" y="93" width="5" height="5"/>
-          <rect data-window="old" x="32" y="93" width="5" height="5"/>
-          <rect data-window="old" x="39" y="93" width="5" height="5"/>
-          <rect data-window="old" x="46" y="93" width="5" height="5"/>
-          <rect data-window="old" x="53" y="93" width="5" height="5"/>
-          <rect data-window="old" x="60" y="93" width="5" height="5"/>
-          <rect data-window="old" x="67" y="93" width="5" height="5"/>
-          <rect data-window="new" x="74" y="93" width="5" height="5"/>
-          <rect data-window="new" x="11" y="100" width="5" height="5"/>
-          <rect data-window="new" x="18" y="100" width="5" height="5"/>
-          <rect data-window="new" x="25" y="100" width="5" height="5"/>
-          <rect data-window="new" x="32" y="100" width="5" height="5"/>
-          <rect data-window="new" x="39" y="100" width="5" height="5"/>
-          <rect data-window="new" x="46" y="100" width="5" height="5"/>
-          <rect data-window="new" x="53" y="100" width="5" height="5"/>
-          <rect data-window="new" x="60" y="100" width="5" height="5"/>
-          <rect data-window="new" x="67" y="100" width="5" height="5"/>
-          <rect data-window="new" x="74" y="100" width="5" height="5"/>
-          <rect data-window="new" x="11" y="107" width="5" height="5"/>
-          <rect data-window="new" x="18" y="107" width="5" height="5"/>
-          <rect data-window="new" x="25" y="107" width="5" height="5"/>
-          <rect data-window="new" x="32" y="107" width="5" height="5"/>
-          <rect data-window="new" x="39" y="107" width="5" height="5"/>
-          <rect data-window="new" x="46" y="107" width="5" height="5"/>
-          <rect data-window="new" x="53" y="107" width="5" height="5"/>
-          <rect data-window="new" x="60" y="107" width="5" height="5"/>
-          <rect data-window="new" x="67" y="107" width="5" height="5"/>
-          <rect data-window="new" x="74" y="107" width="5" height="5"/>
-          <rect data-window="new" x="11" y="114" width="5" height="5"/>
-          <rect data-window="new" x="18" y="114" width="5" height="5"/>
-          <rect data-window="new" x="25" y="114" width="5" height="5"/>
-          <rect data-window="new" x="32" y="114" width="5" height="5"/>
-          <rect data-window="new" x="39" y="114" width="5" height="5"/>
-          <rect data-window="new" x="46" y="114" width="5" height="5"/>
-          <rect data-window="new" x="53" y="114" width="5" height="5"/>
-          <rect data-window="new" x="60" y="114" width="5" height="5"/>
-          <rect data-window="new" x="67" y="114" width="5" height="5"/>
-          <rect data-window="new" x="74" y="114" width="5" height="5"/>
-          <rect data-window="new" x="11" y="121" width="5" height="5"/>
-          <rect data-window="new" x="18" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="25" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="32" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#31</span></a></li>
-      <li><a href="#building-39" aria-label="rect, 50 to 82 of 82 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="4" y="58" width="82" height="75"/>
-          <rect data-window="old" x="11" y="65" width="5" height="5"/>
-          <rect data-window="old" x="18" y="65" width="5" height="5"/>
-          <rect data-window="old" x="25" y="65" width="5" height="5"/>
-          <rect data-window="old" x="32" y="65" width="5" height="5"/>
-          <rect data-window="old" x="39" y="65" width="5" height="5"/>
-          <rect data-window="old" x="46" y="65" width="5" height="5"/>
-          <rect data-window="old" x="53" y="65" width="5" height="5"/>
-          <rect data-window="old" x="60" y="65" width="5" height="5"/>
-          <rect data-window="old" x="67" y="65" width="5" height="5"/>
-          <rect data-window="old" x="74" y="65" width="5" height="5"/>
-          <rect data-window="old" x="11" y="72" width="5" height="5"/>
-          <rect data-window="old" x="18" y="72" width="5" height="5"/>
-          <rect data-window="old" x="25" y="72" width="5" height="5"/>
-          <rect data-window="old" x="32" y="72" width="5" height="5"/>
-          <rect data-window="old" x="39" y="72" width="5" height="5"/>
-          <rect data-window="old" x="46" y="72" width="5" height="5"/>
-          <rect data-window="old" x="53" y="72" width="5" height="5"/>
-          <rect data-window="old" x="60" y="72" width="5" height="5"/>
-          <rect data-window="old" x="67" y="72" width="5" height="5"/>
-          <rect data-window="old" x="74" y="72" width="5" height="5"/>
-          <rect data-window="old" x="11" y="79" width="5" height="5"/>
-          <rect data-window="old" x="18" y="79" width="5" height="5"/>
-          <rect data-window="old" x="25" y="79" width="5" height="5"/>
-          <rect data-window="old" x="32" y="79" width="5" height="5"/>
-          <rect data-window="old" x="39" y="79" width="5" height="5"/>
-          <rect data-window="old" x="46" y="79" width="5" height="5"/>
-          <rect data-window="old" x="53" y="79" width="5" height="5"/>
-          <rect data-window="old" x="60" y="79" width="5" height="5"/>
-          <rect data-window="old" x="67" y="79" width="5" height="5"/>
-          <rect data-window="old" x="74" y="79" width="5" height="5"/>
-          <rect data-window="old" x="11" y="86" width="5" height="5"/>
-          <rect data-window="old" x="18" y="86" width="5" height="5"/>
-          <rect data-window="old" x="25" y="86" width="5" height="5"/>
-          <rect data-window="old" x="32" y="86" width="5" height="5"/>
-          <rect data-window="old" x="39" y="86" width="5" height="5"/>
-          <rect data-window="old" x="46" y="86" width="5" height="5"/>
-          <rect data-window="old" x="53" y="86" width="5" height="5"/>
-          <rect data-window="old" x="60" y="86" width="5" height="5"/>
-          <rect data-window="old" x="67" y="86" width="5" height="5"/>
-          <rect data-window="old" x="74" y="86" width="5" height="5"/>
-          <rect data-window="old" x="11" y="93" width="5" height="5"/>
-          <rect data-window="old" x="18" y="93" width="5" height="5"/>
-          <rect data-window="old" x="25" y="93" width="5" height="5"/>
-          <rect data-window="old" x="32" y="93" width="5" height="5"/>
-          <rect data-window="old" x="39" y="93" width="5" height="5"/>
-          <rect data-window="old" x="46" y="93" width="5" height="5"/>
-          <rect data-window="old" x="53" y="93" width="5" height="5"/>
-          <rect data-window="old" x="60" y="93" width="5" height="5"/>
-          <rect data-window="old" x="67" y="93" width="5" height="5"/>
-          <rect data-window="old" x="74" y="93" width="5" height="5"/>
-          <rect data-window="new" x="11" y="100" width="5" height="5"/>
-          <rect data-window="new" x="18" y="100" width="5" height="5"/>
-          <rect data-window="new" x="25" y="100" width="5" height="5"/>
-          <rect data-window="new" x="32" y="100" width="5" height="5"/>
-          <rect data-window="new" x="39" y="100" width="5" height="5"/>
-          <rect data-window="new" x="46" y="100" width="5" height="5"/>
-          <rect data-window="new" x="53" y="100" width="5" height="5"/>
-          <rect data-window="new" x="60" y="100" width="5" height="5"/>
-          <rect data-window="new" x="67" y="100" width="5" height="5"/>
-          <rect data-window="new" x="74" y="100" width="5" height="5"/>
-          <rect data-window="new" x="11" y="107" width="5" height="5"/>
-          <rect data-window="new" x="18" y="107" width="5" height="5"/>
-          <rect data-window="new" x="25" y="107" width="5" height="5"/>
-          <rect data-window="new" x="32" y="107" width="5" height="5"/>
-          <rect data-window="new" x="39" y="107" width="5" height="5"/>
-          <rect data-window="new" x="46" y="107" width="5" height="5"/>
-          <rect data-window="new" x="53" y="107" width="5" height="5"/>
-          <rect data-window="new" x="60" y="107" width="5" height="5"/>
-          <rect data-window="new" x="67" y="107" width="5" height="5"/>
-          <rect data-window="new" x="74" y="107" width="5" height="5"/>
-          <rect data-window="new" x="11" y="114" width="5" height="5"/>
-          <rect data-window="new" x="18" y="114" width="5" height="5"/>
-          <rect data-window="new" x="25" y="114" width="5" height="5"/>
-          <rect data-window="new" x="32" y="114" width="5" height="5"/>
-          <rect data-window="new" x="39" y="114" width="5" height="5"/>
-          <rect data-window="new" x="46" y="114" width="5" height="5"/>
-          <rect data-window="new" x="53" y="114" width="5" height="5"/>
-          <rect data-window="new" x="60" y="114" width="5" height="5"/>
-          <rect data-window="new" x="67" y="114" width="5" height="5"/>
-          <rect data-window="new" x="74" y="114" width="5" height="5"/>
-          <rect data-window="new" x="11" y="121" width="5" height="5"/>
-          <rect data-window="new" x="18" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#39</span></a></li>
-      <li><a href="#building-28" aria-label="parseSvgLength, 23 to 50 of 58 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="11" y="65" width="68" height="68"/>
-          <rect data-window="old" x="18" y="72" width="5" height="5"/>
-          <rect data-window="old" x="25" y="72" width="5" height="5"/>
-          <rect data-window="old" x="32" y="72" width="5" height="5"/>
-          <rect data-window="old" x="39" y="72" width="5" height="5"/>
-          <rect data-window="old" x="46" y="72" width="5" height="5"/>
-          <rect data-window="old" x="53" y="72" width="5" height="5"/>
-          <rect data-window="old" x="60" y="72" width="5" height="5"/>
-          <rect data-window="old" x="67" y="72" width="5" height="5"/>
-          <rect data-window="old" x="18" y="79" width="5" height="5"/>
-          <rect data-window="old" x="25" y="79" width="5" height="5"/>
-          <rect data-window="old" x="32" y="79" width="5" height="5"/>
-          <rect data-window="old" x="39" y="79" width="5" height="5"/>
-          <rect data-window="old" x="46" y="79" width="5" height="5"/>
-          <rect data-window="old" x="53" y="79" width="5" height="5"/>
-          <rect data-window="old" x="60" y="79" width="5" height="5"/>
-          <rect data-window="old" x="67" y="79" width="5" height="5"/>
-          <rect data-window="old" x="18" y="86" width="5" height="5"/>
-          <rect data-window="old" x="25" y="86" width="5" height="5"/>
-          <rect data-window="old" x="32" y="86" width="5" height="5"/>
-          <rect data-window="old" x="39" y="86" width="5" height="5"/>
-          <rect data-window="old" x="46" y="86" width="5" height="5"/>
-          <rect data-window="old" x="53" y="86" width="5" height="5"/>
-          <rect data-window="old" x="60" y="86" width="5" height="5"/>
-          <rect data-window="new" x="67" y="86" width="5" height="5"/>
-          <rect data-window="new" x="18" y="93" width="5" height="5"/>
-          <rect data-window="new" x="25" y="93" width="5" height="5"/>
-          <rect data-window="new" x="32" y="93" width="5" height="5"/>
-          <rect data-window="new" x="39" y="93" width="5" height="5"/>
-          <rect data-window="new" x="46" y="93" width="5" height="5"/>
-          <rect data-window="new" x="53" y="93" width="5" height="5"/>
-          <rect data-window="new" x="60" y="93" width="5" height="5"/>
-          <rect data-window="new" x="67" y="93" width="5" height="5"/>
-          <rect data-window="new" x="18" y="100" width="5" height="5"/>
-          <rect data-window="new" x="25" y="100" width="5" height="5"/>
-          <rect data-window="new" x="32" y="100" width="5" height="5"/>
-          <rect data-window="new" x="39" y="100" width="5" height="5"/>
-          <rect data-window="new" x="46" y="100" width="5" height="5"/>
-          <rect data-window="new" x="53" y="100" width="5" height="5"/>
-          <rect data-window="new" x="60" y="100" width="5" height="5"/>
-          <rect data-window="new" x="67" y="100" width="5" height="5"/>
-          <rect data-window="new" x="18" y="107" width="5" height="5"/>
-          <rect data-window="new" x="25" y="107" width="5" height="5"/>
-          <rect data-window="new" x="32" y="107" width="5" height="5"/>
-          <rect data-window="new" x="39" y="107" width="5" height="5"/>
-          <rect data-window="new" x="46" y="107" width="5" height="5"/>
-          <rect data-window="new" x="53" y="107" width="5" height="5"/>
-          <rect data-window="new" x="60" y="107" width="5" height="5"/>
-          <rect data-window="new" x="67" y="107" width="5" height="5"/>
-          <rect data-window="new" x="18" y="114" width="5" height="5"/>
-          <rect data-window="new" x="25" y="114" width="5" height="5"/>
-          <rect data-window="missed" x="32" y="114" width="5" height="5"/>
-          <rect data-window="missed" x="39" y="114" width="5" height="5"/>
-          <rect data-window="missed" x="46" y="114" width="5" height="5"/>
-          <rect data-window="missed" x="53" y="114" width="5" height="5"/>
-          <rect data-window="missed" x="60" y="114" width="5" height="5"/>
-          <rect data-window="missed" x="67" y="114" width="5" height="5"/>
-          <rect data-window="missed" x="18" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="25" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#28</span></a></li>
-      <li><a href="#building-44" aria-label="isSystemField, 0 to 24 of 24 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="21.5" y="86" width="47" height="47"/>
-          <rect data-window="new" x="28.5" y="93" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="93" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="93" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="93" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="93" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="121" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="121" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="121" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#44</span></a></li>
-      <li><a href="#building-33" aria-label="parseTransform, 37 to 60 of 63 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="11" y="65" width="68" height="68"/>
-          <rect data-window="old" x="18" y="72" width="5" height="5"/>
-          <rect data-window="old" x="25" y="72" width="5" height="5"/>
-          <rect data-window="old" x="32" y="72" width="5" height="5"/>
-          <rect data-window="old" x="39" y="72" width="5" height="5"/>
-          <rect data-window="old" x="46" y="72" width="5" height="5"/>
-          <rect data-window="old" x="53" y="72" width="5" height="5"/>
-          <rect data-window="old" x="60" y="72" width="5" height="5"/>
-          <rect data-window="old" x="67" y="72" width="5" height="5"/>
-          <rect data-window="old" x="18" y="79" width="5" height="5"/>
-          <rect data-window="old" x="25" y="79" width="5" height="5"/>
-          <rect data-window="old" x="32" y="79" width="5" height="5"/>
-          <rect data-window="old" x="39" y="79" width="5" height="5"/>
-          <rect data-window="old" x="46" y="79" width="5" height="5"/>
-          <rect data-window="old" x="53" y="79" width="5" height="5"/>
-          <rect data-window="old" x="60" y="79" width="5" height="5"/>
-          <rect data-window="old" x="67" y="79" width="5" height="5"/>
-          <rect data-window="old" x="18" y="86" width="5" height="5"/>
-          <rect data-window="old" x="25" y="86" width="5" height="5"/>
-          <rect data-window="old" x="32" y="86" width="5" height="5"/>
-          <rect data-window="old" x="39" y="86" width="5" height="5"/>
-          <rect data-window="old" x="46" y="86" width="5" height="5"/>
-          <rect data-window="old" x="53" y="86" width="5" height="5"/>
-          <rect data-window="old" x="60" y="86" width="5" height="5"/>
-          <rect data-window="old" x="67" y="86" width="5" height="5"/>
-          <rect data-window="old" x="18" y="93" width="5" height="5"/>
-          <rect data-window="old" x="25" y="93" width="5" height="5"/>
-          <rect data-window="old" x="32" y="93" width="5" height="5"/>
-          <rect data-window="old" x="39" y="93" width="5" height="5"/>
-          <rect data-window="old" x="46" y="93" width="5" height="5"/>
-          <rect data-window="old" x="53" y="93" width="5" height="5"/>
-          <rect data-window="old" x="60" y="93" width="5" height="5"/>
-          <rect data-window="old" x="67" y="93" width="5" height="5"/>
-          <rect data-window="old" x="18" y="100" width="5" height="5"/>
-          <rect data-window="old" x="25" y="100" width="5" height="5"/>
-          <rect data-window="old" x="32" y="100" width="5" height="5"/>
-          <rect data-window="old" x="39" y="100" width="5" height="5"/>
-          <rect data-window="old" x="46" y="100" width="5" height="5"/>
-          <rect data-window="new" x="53" y="100" width="5" height="5"/>
-          <rect data-window="new" x="60" y="100" width="5" height="5"/>
-          <rect data-window="new" x="67" y="100" width="5" height="5"/>
-          <rect data-window="new" x="18" y="107" width="5" height="5"/>
-          <rect data-window="new" x="25" y="107" width="5" height="5"/>
-          <rect data-window="new" x="32" y="107" width="5" height="5"/>
-          <rect data-window="new" x="39" y="107" width="5" height="5"/>
-          <rect data-window="new" x="46" y="107" width="5" height="5"/>
-          <rect data-window="new" x="53" y="107" width="5" height="5"/>
-          <rect data-window="new" x="60" y="107" width="5" height="5"/>
-          <rect data-window="new" x="67" y="107" width="5" height="5"/>
-          <rect data-window="new" x="18" y="114" width="5" height="5"/>
-          <rect data-window="new" x="25" y="114" width="5" height="5"/>
-          <rect data-window="new" x="32" y="114" width="5" height="5"/>
-          <rect data-window="new" x="39" y="114" width="5" height="5"/>
-          <rect data-window="new" x="46" y="114" width="5" height="5"/>
-          <rect data-window="new" x="53" y="114" width="5" height="5"/>
-          <rect data-window="new" x="60" y="114" width="5" height="5"/>
-          <rect data-window="new" x="67" y="114" width="5" height="5"/>
-          <rect data-window="new" x="18" y="121" width="5" height="5"/>
-          <rect data-window="new" x="25" y="121" width="5" height="5"/>
-          <rect data-window="new" x="32" y="121" width="5" height="5"/>
-          <rect data-window="new" x="39" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="46" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="53" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="60" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#33</span></a></li>
-      <li><a href="#building-37" aria-label="isIdentity, 3 to 24 of 24 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="21.5" y="86" width="47" height="47"/>
-          <rect data-window="old" x="28.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="35.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="42.5" y="93" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="93" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="93" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="100" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="121" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="121" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="121" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#37</span></a></li>
-      <li><a href="#building-42" aria-label="asLine, 24 to 37 of 37 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="14.5" y="79" width="61" height="54"/>
-          <rect data-window="old" x="21.5" y="86" width="5" height="5"/>
-          <rect data-window="old" x="28.5" y="86" width="5" height="5"/>
-          <rect data-window="old" x="35.5" y="86" width="5" height="5"/>
-          <rect data-window="old" x="42.5" y="86" width="5" height="5"/>
-          <rect data-window="old" x="49.5" y="86" width="5" height="5"/>
-          <rect data-window="old" x="56.5" y="86" width="5" height="5"/>
-          <rect data-window="old" x="63.5" y="86" width="5" height="5"/>
-          <rect data-window="old" x="21.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="28.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="35.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="42.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="49.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="56.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="63.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="21.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="28.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="35.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="42.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="49.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="56.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="63.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="21.5" y="107" width="5" height="5"/>
-          <rect data-window="old" x="28.5" y="107" width="5" height="5"/>
-          <rect data-window="old" x="35.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="63.5" y="107" width="5" height="5"/>
-          <rect data-window="new" x="21.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="42.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="63.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="21.5" y="121" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#42</span></a></li>
-      <li><a href="#building-38" aria-label="arc, 40 to 50 of 51 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="11" y="72" width="68" height="61"/>
-          <rect data-window="old" x="18" y="79" width="5" height="5"/>
-          <rect data-window="old" x="25" y="79" width="5" height="5"/>
-          <rect data-window="old" x="32" y="79" width="5" height="5"/>
-          <rect data-window="old" x="39" y="79" width="5" height="5"/>
-          <rect data-window="old" x="46" y="79" width="5" height="5"/>
-          <rect data-window="old" x="53" y="79" width="5" height="5"/>
-          <rect data-window="old" x="60" y="79" width="5" height="5"/>
-          <rect data-window="old" x="67" y="79" width="5" height="5"/>
-          <rect data-window="old" x="18" y="86" width="5" height="5"/>
-          <rect data-window="old" x="25" y="86" width="5" height="5"/>
-          <rect data-window="old" x="32" y="86" width="5" height="5"/>
-          <rect data-window="old" x="39" y="86" width="5" height="5"/>
-          <rect data-window="old" x="46" y="86" width="5" height="5"/>
-          <rect data-window="old" x="53" y="86" width="5" height="5"/>
-          <rect data-window="old" x="60" y="86" width="5" height="5"/>
-          <rect data-window="old" x="67" y="86" width="5" height="5"/>
-          <rect data-window="old" x="18" y="93" width="5" height="5"/>
-          <rect data-window="old" x="25" y="93" width="5" height="5"/>
-          <rect data-window="old" x="32" y="93" width="5" height="5"/>
-          <rect data-window="old" x="39" y="93" width="5" height="5"/>
-          <rect data-window="old" x="46" y="93" width="5" height="5"/>
-          <rect data-window="old" x="53" y="93" width="5" height="5"/>
-          <rect data-window="old" x="60" y="93" width="5" height="5"/>
-          <rect data-window="old" x="67" y="93" width="5" height="5"/>
-          <rect data-window="old" x="18" y="100" width="5" height="5"/>
-          <rect data-window="old" x="25" y="100" width="5" height="5"/>
-          <rect data-window="old" x="32" y="100" width="5" height="5"/>
-          <rect data-window="old" x="39" y="100" width="5" height="5"/>
-          <rect data-window="old" x="46" y="100" width="5" height="5"/>
-          <rect data-window="old" x="53" y="100" width="5" height="5"/>
-          <rect data-window="old" x="60" y="100" width="5" height="5"/>
-          <rect data-window="old" x="67" y="100" width="5" height="5"/>
-          <rect data-window="old" x="18" y="107" width="5" height="5"/>
-          <rect data-window="old" x="25" y="107" width="5" height="5"/>
-          <rect data-window="old" x="32" y="107" width="5" height="5"/>
-          <rect data-window="old" x="39" y="107" width="5" height="5"/>
-          <rect data-window="old" x="46" y="107" width="5" height="5"/>
-          <rect data-window="old" x="53" y="107" width="5" height="5"/>
-          <rect data-window="old" x="60" y="107" width="5" height="5"/>
-          <rect data-window="old" x="67" y="107" width="5" height="5"/>
-          <rect data-window="new" x="18" y="114" width="5" height="5"/>
-          <rect data-window="new" x="25" y="114" width="5" height="5"/>
-          <rect data-window="new" x="32" y="114" width="5" height="5"/>
-          <rect data-window="new" x="39" y="114" width="5" height="5"/>
-          <rect data-window="new" x="46" y="114" width="5" height="5"/>
-          <rect data-window="new" x="53" y="114" width="5" height="5"/>
-          <rect data-window="new" x="60" y="114" width="5" height="5"/>
-          <rect data-window="new" x="67" y="114" width="5" height="5"/>
-          <rect data-window="new" x="18" y="121" width="5" height="5"/>
-          <rect data-window="new" x="25" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="32" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#38</span></a></li>
-      <li><a href="#building-43" aria-label="coerceSystemField, 7 to 13 of 13 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="25" y="93" width="40" height="40"/>
-          <rect data-window="old" x="32" y="100" width="5" height="5"/>
-          <rect data-window="old" x="39" y="100" width="5" height="5"/>
-          <rect data-window="old" x="46" y="100" width="5" height="5"/>
-          <rect data-window="old" x="53" y="100" width="5" height="5"/>
-          <rect data-window="old" x="32" y="107" width="5" height="5"/>
-          <rect data-window="old" x="39" y="107" width="5" height="5"/>
-          <rect data-window="old" x="46" y="107" width="5" height="5"/>
-          <rect data-window="new" x="53" y="107" width="5" height="5"/>
-          <rect data-window="new" x="32" y="114" width="5" height="5"/>
-          <rect data-window="new" x="39" y="114" width="5" height="5"/>
-          <rect data-window="new" x="46" y="114" width="5" height="5"/>
-          <rect data-window="new" x="53" y="114" width="5" height="5"/>
-          <rect data-window="new" x="32" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#43</span></a></li>
-      <li><a href="#building-32" aria-label="paperConfigFromSize, 12 to 16 of 16 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="25" y="93" width="40" height="40"/>
-          <rect data-window="old" x="32" y="100" width="5" height="5"/>
-          <rect data-window="old" x="39" y="100" width="5" height="5"/>
-          <rect data-window="old" x="46" y="100" width="5" height="5"/>
-          <rect data-window="old" x="53" y="100" width="5" height="5"/>
-          <rect data-window="old" x="32" y="107" width="5" height="5"/>
-          <rect data-window="old" x="39" y="107" width="5" height="5"/>
-          <rect data-window="old" x="46" y="107" width="5" height="5"/>
-          <rect data-window="old" x="53" y="107" width="5" height="5"/>
-          <rect data-window="old" x="32" y="114" width="5" height="5"/>
-          <rect data-window="old" x="39" y="114" width="5" height="5"/>
-          <rect data-window="old" x="46" y="114" width="5" height="5"/>
-          <rect data-window="old" x="53" y="114" width="5" height="5"/>
-          <rect data-window="new" x="32" y="121" width="5" height="5"/>
-          <rect data-window="new" x="39" y="121" width="5" height="5"/>
-          <rect data-window="new" x="46" y="121" width="5" height="5"/>
-          <rect data-window="new" x="53" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#32</span></a></li>
-      <li><a href="#building-34" aria-label="multiply, 18 to 22 of 22 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="21.5" y="86" width="47" height="47"/>
-          <rect data-window="old" x="28.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="35.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="42.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="49.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="56.5" y="93" width="5" height="5"/>
-          <rect data-window="old" x="28.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="35.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="42.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="49.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="56.5" y="100" width="5" height="5"/>
-          <rect data-window="old" x="28.5" y="107" width="5" height="5"/>
-          <rect data-window="old" x="35.5" y="107" width="5" height="5"/>
-          <rect data-window="old" x="42.5" y="107" width="5" height="5"/>
-          <rect data-window="old" x="49.5" y="107" width="5" height="5"/>
-          <rect data-window="old" x="56.5" y="107" width="5" height="5"/>
-          <rect data-window="old" x="28.5" y="114" width="5" height="5"/>
-          <rect data-window="old" x="35.5" y="114" width="5" height="5"/>
-          <rect data-window="old" x="42.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="49.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="56.5" y="114" width="5" height="5"/>
-          <rect data-window="new" x="28.5" y="121" width="5" height="5"/>
-          <rect data-window="new" x="35.5" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#34</span></a></li>
-      <li><a href="#building-45" aria-label="parseSvgXml, 10 to 14 of 16 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="25" y="93" width="40" height="40"/>
-          <rect data-window="old" x="32" y="100" width="5" height="5"/>
-          <rect data-window="old" x="39" y="100" width="5" height="5"/>
-          <rect data-window="old" x="46" y="100" width="5" height="5"/>
-          <rect data-window="old" x="53" y="100" width="5" height="5"/>
-          <rect data-window="old" x="32" y="107" width="5" height="5"/>
-          <rect data-window="old" x="39" y="107" width="5" height="5"/>
-          <rect data-window="old" x="46" y="107" width="5" height="5"/>
-          <rect data-window="old" x="53" y="107" width="5" height="5"/>
-          <rect data-window="old" x="32" y="114" width="5" height="5"/>
-          <rect data-window="old" x="39" y="114" width="5" height="5"/>
-          <rect data-window="new" x="46" y="114" width="5" height="5"/>
-          <rect data-window="new" x="53" y="114" width="5" height="5"/>
-          <rect data-window="new" x="32" y="121" width="5" height="5"/>
-          <rect data-window="new" x="39" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="46" y="121" width="5" height="5"/>
-          <rect data-window="missed" x="53" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#45</span></a></li>
-      <li><a href="#building-46" aria-label="reloop, 0 to 4 of 4 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="32" y="107" width="26" height="26"/>
-          <rect data-window="new" x="39" y="114" width="5" height="5"/>
-          <rect data-window="new" x="46" y="114" width="5" height="5"/>
-          <rect data-window="new" x="39" y="121" width="5" height="5"/>
-          <rect data-window="new" x="46" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#46</span></a></li>
-      <li><a href="#building-29" aria-label="getPenConfig, 0 to 2 of 2 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="32" y="108" width="26" height="25"/>
-          <rect data-window="new" x="39" y="115" width="5" height="5"/>
-          <rect data-window="new" x="46" y="115" width="5" height="5"/>
-        </svg><span aria-hidden="true">#29</span></a></li>
-      <li><a href="#building-47" aria-label="lineshuffle, 0 to 2 of 2 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="32" y="108" width="26" height="25"/>
-          <rect data-window="new" x="39" y="115" width="5" height="5"/>
-          <rect data-window="new" x="46" y="115" width="5" height="5"/>
-        </svg><span aria-hidden="true">#47</span></a></li>
-      <li><a href="#building-48" aria-label="circlecrop, 2 to 4 of 4 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="32" y="107" width="26" height="26"/>
-          <rect data-window="old" x="39" y="114" width="5" height="5"/>
-          <rect data-window="old" x="46" y="114" width="5" height="5"/>
-          <rect data-window="new" x="39" y="121" width="5" height="5"/>
-          <rect data-window="new" x="46" y="121" width="5" height="5"/>
-        </svg><span aria-hidden="true">#48</span></a></li>
-      <li><a href="#building-30" aria-label="getPlotterList, 0 to 1 of 1 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="35.5" y="108" width="19" height="25"/>
-          <rect data-window="new" x="42.5" y="115" width="5" height="5"/>
-        </svg><span aria-hidden="true">#30</span></a></li>
-      <li><a href="#building-36" aria-label="scaleFactorX, 0 to 1 of 1 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="35.5" y="108" width="19" height="25"/>
-          <rect data-window="new" x="42.5" y="115" width="5" height="5"/>
-        </svg><span aria-hidden="true">#36</span></a></li>
-      <li><a href="#building-40" aria-label="ellipse, 0 to 1 of 1 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="35.5" y="108" width="19" height="25"/>
-          <rect data-window="new" x="42.5" y="115" width="5" height="5"/>
-        </svg><span aria-hidden="true">#40</span></a></li>
-      <li><a href="#building-41" aria-label="pointCount, 1 to 2 of 2 caught">
-        <svg viewBox="0 0 90 134" aria-hidden="true" focusable="false"><rect class="facade" x="32" y="108" width="26" height="25"/>
-          <rect data-window="old" x="39" y="115" width="5" height="5"/>
-          <rect data-window="new" x="46" y="115" width="5" height="5"/>
-        </svg><span aria-hidden="true">#41</span></a></li>
-      </ul>
-      <div class="readout" id="building-35" tabindex="-1"><h3>viewboxTransform</h3><p>14 to 58 of 60 caught. 44 more caught; 2 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/35" aria-label="Review viewboxTransform, pull request 35">Review #35</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-31" tabindex="-1"><h3>shapeToSegments</h3><p>119 to 152 of 154 caught. 33 more caught; 2 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/31" aria-label="Review shapeToSegments, pull request 31">Review #31</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-39" tabindex="-1"><h3>rect</h3><p>50 to 82 of 82 caught. 32 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/39" aria-label="Review rect, pull request 39">Review #39</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-28" tabindex="-1"><h3>parseSvgLength</h3><p>23 to 50 of 58 caught. 27 more caught; 8 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/28" aria-label="Review parseSvgLength, pull request 28">Review #28</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-44" tabindex="-1"><h3>isSystemField</h3><p>0 to 24 of 24 caught. 24 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/44" aria-label="Review isSystemField, pull request 44">Review #44</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-33" tabindex="-1"><h3>parseTransform</h3><p>37 to 60 of 63 caught. 23 more caught; 3 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/33" aria-label="Review parseTransform, pull request 33">Review #33</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-37" tabindex="-1"><h3>isIdentity</h3><p>3 to 24 of 24 caught. 21 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/37" aria-label="Review isIdentity, pull request 37">Review #37</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-42" tabindex="-1"><h3>asLine</h3><p>24 to 37 of 37 caught. 13 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/42" aria-label="Review asLine, pull request 42">Review #42</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-38" tabindex="-1"><h3>arc</h3><p>40 to 50 of 51 caught. 10 more caught; 1 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/38" aria-label="Review arc, pull request 38">Review #38</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-43" tabindex="-1"><h3>coerceSystemField</h3><p>7 to 13 of 13 caught. 6 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/43" aria-label="Review coerceSystemField, pull request 43">Review #43</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-32" tabindex="-1"><h3>paperConfigFromSize</h3><p>12 to 16 of 16 caught. 4 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/32" aria-label="Review paperConfigFromSize, pull request 32">Review #32</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-34" tabindex="-1"><h3>multiply</h3><p>18 to 22 of 22 caught. 4 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/34" aria-label="Review multiply, pull request 34">Review #34</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-45" tabindex="-1"><h3>parseSvgXml</h3><p>10 to 14 of 16 caught. 4 more caught; 2 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/45" aria-label="Review parseSvgXml, pull request 45">Review #45</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-46" tabindex="-1"><h3>reloop</h3><p>0 to 4 of 4 caught. 4 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/46" aria-label="Review reloop, pull request 46">Review #46</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-29" tabindex="-1"><h3>getPenConfig</h3><p>0 to 2 of 2 caught. 2 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/29" aria-label="Review getPenConfig, pull request 29">Review #29</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-47" tabindex="-1"><h3>lineshuffle</h3><p>0 to 2 of 2 caught. 2 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/47" aria-label="Review lineshuffle, pull request 47">Review #47</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-48" tabindex="-1"><h3>circlecrop</h3><p>2 to 4 of 4 caught. 2 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/48" aria-label="Review circlecrop, pull request 48">Review #48</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-30" tabindex="-1"><h3>getPlotterList</h3><p>0 to 1 of 1 caught. 1 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/30" aria-label="Review getPlotterList, pull request 30">Review #30</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-36" tabindex="-1"><h3>scaleFactorX</h3><p>0 to 1 of 1 caught. 1 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/36" aria-label="Review scaleFactorX, pull request 36">Review #36</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-40" tabindex="-1"><h3>ellipse</h3><p>0 to 1 of 1 caught. 1 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/40" aria-label="Review ellipse, pull request 40">Review #40</a> <a href="#skyline">Back to the city</a></div>
-      <div class="readout" id="building-41" tabindex="-1"><h3>pointCount</h3><p>1 to 2 of 2 caught. 1 more caught; 0 still missed.</p><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/41" aria-label="Review pointCount, pull request 41">Review #41</a> <a href="#skyline">Back to the city</a></div>
-    </section>
-    <section aria-labelledby="review-title">
-      <h2 id="review-title">What needs you</h2>
-      <p>Review the proposed test changes before accepting them. Start with the ones that caught the most extra mistakes. This list shows what was ready at the end of the shift.</p>
-      <ol class="reviews" role="list"><li><strong>viewboxTransform</strong><span>14 to 58 of 60 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/35" aria-label="Review viewboxTransform, pull request 35">Review #35</a></li>
-        <li><strong>shapeToSegments</strong><span>119 to 152 of 154 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/31" aria-label="Review shapeToSegments, pull request 31">Review #31</a></li>
-        <li><strong>rect</strong><span>50 to 82 of 82 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/39" aria-label="Review rect, pull request 39">Review #39</a></li>
-        <li><strong>parseSvgLength</strong><span>23 to 50 of 58 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/28" aria-label="Review parseSvgLength, pull request 28">Review #28</a></li>
-        <li><strong>isSystemField</strong><span>0 to 24 of 24 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/44" aria-label="Review isSystemField, pull request 44">Review #44</a></li></ol>
-      <details><summary>Show all 21</summary>
-        <ol class="reviews" role="list" start="6"><li><strong>parseTransform</strong><span>37 to 60 of 63 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/33" aria-label="Review parseTransform, pull request 33">Review #33</a></li>
-          <li><strong>isIdentity</strong><span>3 to 24 of 24 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/37" aria-label="Review isIdentity, pull request 37">Review #37</a></li>
-          <li><strong>asLine</strong><span>24 to 37 of 37 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/42" aria-label="Review asLine, pull request 42">Review #42</a></li>
-          <li><strong>arc</strong><span>40 to 50 of 51 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/38" aria-label="Review arc, pull request 38">Review #38</a></li>
-          <li><strong>coerceSystemField</strong><span>7 to 13 of 13 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/43" aria-label="Review coerceSystemField, pull request 43">Review #43</a></li>
-          <li><strong>paperConfigFromSize</strong><span>12 to 16 of 16 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/32" aria-label="Review paperConfigFromSize, pull request 32">Review #32</a></li>
-          <li><strong>multiply</strong><span>18 to 22 of 22 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/34" aria-label="Review multiply, pull request 34">Review #34</a></li>
-          <li><strong>parseSvgXml</strong><span>10 to 14 of 16 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/45" aria-label="Review parseSvgXml, pull request 45">Review #45</a></li>
-          <li><strong>reloop</strong><span>0 to 4 of 4 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/46" aria-label="Review reloop, pull request 46">Review #46</a></li>
-          <li><strong>getPenConfig</strong><span>0 to 2 of 2 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/29" aria-label="Review getPenConfig, pull request 29">Review #29</a></li>
-          <li><strong>lineshuffle</strong><span>0 to 2 of 2 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/47" aria-label="Review lineshuffle, pull request 47">Review #47</a></li>
-          <li><strong>circlecrop</strong><span>2 to 4 of 4 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/48" aria-label="Review circlecrop, pull request 48">Review #48</a></li>
-          <li><strong>getPlotterList</strong><span>0 to 1 of 1 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/30" aria-label="Review getPlotterList, pull request 30">Review #30</a></li>
-          <li><strong>scaleFactorX</strong><span>0 to 1 of 1 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/36" aria-label="Review scaleFactorX, pull request 36">Review #36</a></li>
-          <li><strong>ellipse</strong><span>0 to 1 of 1 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/40" aria-label="Review ellipse, pull request 40">Review #40</a></li>
-          <li><strong>pointCount</strong><span>1 to 2 of 2 caught</span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/41" aria-label="Review pointCount, pull request 41">Review #41</a></li></ol>
-      </details>
-    </section>
-    <section aria-labelledby="held-title">
-      <h2 id="held-title">What went wrong</h2>
-      <div class="held">
-        <article><h3>6 caught nothing extra</h3><p>The new tests caught no extra mistakes, so check what the existing tests already cover before trying again.</p><small>rootValues, apply, line, flippedLine, linePoints, crop</small></article>
-        <article><h3>3 stopped at a permission prompt</h3><p>Tirion could not answer while running unattended, so review what it asked for before trying again.</p><small>circle, flipLineInPlace, reverse</small></article>
-        <article><h3>1 never started</h3><p>The branch already existed, so check what is on it before deciding whether to retry.</p><small>paperConfig</small></article>
-      </div>
-      <p>Our own network check made the shift wait about 23 minutes. A failed check to SonarQube paused the whole shift; it did not prove the internet went down. After the shift, we fixed the check so this alone no longer pauses everything. <a href="../NIGHT2.md#network-13-isolated-probe-failures-not-13-internet-drops">Read the evidence</a>.</p>
-    </section>
-    <section aria-labelledby="save-title">
-      <h2 id="save-title">The best save</h2>
-      <p class="score">viewboxTransform: 14 to 50 to 58 of 60.</p>
-      <p>The first try missed a change from “either side is zero” to “both sides are zero”; the next try caught it. The change matters when just one side is zero.</p>
-      <div class="example">
-        <div><span>Before: either side</span><code>vbW === 0 || vbH === 0</code></div>
-        <div><span>After the planted mistake: both sides</span><code>vbW === 0 &amp;&amp; vbH === 0</code></div>
-      </div>
-    </section>
-    <section aria-labelledby="timeline-title">
-      <h2 id="timeline-title">How the night went</h2>
-      <p class="hint">All times are local in Lagos.</p>
-      <ol class="timeline" role="list">
-        <li><time datetime="2026-12-22T03:12:51.484Z">04:12</time><span>The shift began.</span></li>
-        <li><time datetime="2026-12-22T07:03:44.813Z">08:03</time><span>New work ran out. For the rest of the shift, every kept test was run 3 times per round. None failed in those rechecks.</span></li>
-        <li><time datetime="2026-12-22T09:42:27.162Z">10:42</time><span>The shift ended and the original report was written.</span></li>
-      </ol>
-    </section>
-  </main>
-  <footer>
-    <p><a href="../../runs/night2/report.html">Original report</a> <a href="https://github.com/ELLA0VICTOR/noctis/blob/main/runs/night2/shift.jsonl">Full shift log</a> <a href="https://github.com/ELLA0VICTOR/noctis">Noctis repository</a></p>
-    <p>Rebuild from the repository: <code>node scripts/morning-page.mjs</code></p>
-  </footer>
-</div>
+<main>
+  <header>
+    <h1>Noctis Morning Report</h1>
+    <p>Run night2, 22 December 2026, 04:12 to 10:42 WAT, 6h 29m 35s.</p>
+    <p class="note">Formatted after the run from the original log. No values were changed. <a href="../../runs/night2/report.html">Original report</a></p>
+  </header>
+  <section aria-labelledby="summary-title">
+    <h2 id="summary-title">Summary</h2>
+    <table id="summary" class="summary" aria-labelledby="summary-title"><tbody>
+      <tr><th scope="row">Functions checked</th><td class="number">31</td></tr>
+      <tr><th scope="row">Tests kept</th><td class="number">21</td></tr>
+      <tr><th scope="row">Held</th><td class="number">10</td></tr>
+      <tr><th scope="row">Pending</th><td class="number">0</td></tr>
+      <tr><th scope="row">Planted mistakes caught before</th><td class="number">360 of 637</td></tr>
+      <tr><th scope="row">Planted mistakes caught after</th><td class="number">619 of 637</td></tr>
+      <tr><th scope="row">Passes</th><td class="number">26</td></tr>
+      <tr><th scope="row">Failed passes</th><td class="number">0</td></tr>
+    </tbody></table>
+    <p>A planted mistake is a temporary code change; it counts as caught if a test fails or times out.</p>
+  </section>
+  <section aria-labelledby="kept-title">
+    <h2 id="kept-title">Kept</h2>
+    <table id="kept" class="results" role="table" aria-labelledby="kept-title">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Function</th><th scope="col" role="columnheader">File</th><th scope="col" role="columnheader" class="number">Caught before</th><th scope="col" role="columnheader" class="number">Caught after</th><th scope="col" role="columnheader" class="number">Tirion attempts</th><th scope="col" role="columnheader">SonarQube result</th><th scope="col" role="columnheader">Pull request</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>viewboxTransform</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/transform.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>14/60</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>58/60</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>2</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/35">#35</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>shapeToSegments</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/shapes.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>119/154</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>152/154</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>2</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/31">#31</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>rect</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/primitives.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>50/82</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>82/82</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>2</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/39">#39</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>parseSvgLength</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/style.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>23/58</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>50/58</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>2</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/28">#28</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>isSystemField</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/metadata.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>0/24</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>24/24</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/44">#44</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>parseTransform</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/transform.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>37/63</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>60/63</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>2</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/33">#33</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>isIdentity</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/transform.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>3/24</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>24/24</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/37">#37</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>asLine</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/types.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>24/37</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>37/37</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/42">#42</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>arc</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/primitives.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>40/51</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>50/51</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>2</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/38">#38</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>coerceSystemField</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/metadata.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>7/13</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>13/13</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/43">#43</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>paperConfigFromSize</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/config.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>12/16</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>16/16</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/32">#32</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>multiply</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/transform.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>18/22</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>22/22</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/34">#34</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>parseSvgXml</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/xml.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>10/16</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>14/16</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>2</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/45">#45</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>reloop</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/ops/reloop.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>0/4</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>4/4</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/46">#46</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>getPenConfig</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/config.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>0/2</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>2/2</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/29">#29</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>lineshuffle</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/ops/simple.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>0/2</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>2/2</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/47">#47</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>circlecrop</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/ops/simple.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>2/4</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>4/4</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/48">#48</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>getPlotterList</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/config.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>0/1</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>1/1</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/30">#30</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>scaleFactorX</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/transform.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>0/1</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>1/1</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/36">#36</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>ellipse</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/primitives.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>0/1</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>1/1</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/40">#40</a></span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>pointCount</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/types.ts</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught before</span><span>1/2</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Caught after</span><span>2/2</span></td><td role="cell" class="number"><span class="mobile-label" aria-hidden="true">Tirion attempts</span><span>1</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">SonarQube result</span><span>Verified</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Pull request</span><span><a href="https://github.com/ELLA0VICTOR/vpype-js/pull/41">#41</a></span></td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section aria-labelledby="held-title">
+    <h2 id="held-title">Held</h2>
+    <table id="held" class="results" role="table" aria-labelledby="held-title">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Function</th><th scope="col" role="columnheader">File</th><th scope="col" role="columnheader">Reason</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>rootValues</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/style.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>No improvement</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>paperConfig</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/config.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>Branch already existed</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>apply</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/svg/transform.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>No improvement</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>line</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/primitives.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>No improvement</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>circle</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/primitives.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>Tirion stopped at a permission request</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>flipLineInPlace</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/types.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>Tirion stopped at a permission request</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>flippedLine</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/types.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>No improvement</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>linePoints</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/types.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>No improvement</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>reverse</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/ops/simple.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>Tirion stopped at a permission request</span></td></tr>
+        <tr role="row"><th scope="row" role="rowheader"><span class="mobile-label" aria-hidden="true">Function</span><span>crop</span></th><td role="cell"><span class="mobile-label" aria-hidden="true">File</span><span>src/ops/simple.ts</span></td><td role="cell"><span class="mobile-label" aria-hidden="true">Reason</span><span>No improvement</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section aria-labelledby="issues-title">
+    <h2 id="issues-title">Issues during the run</h2>
+    <p>13 SonarQube reachability checks failed, resulting in about 23 minutes of waiting. The check was changed after the run so an isolated SonarQube failure no longer pauses the whole shift.</p>
+    <p>New work ran out at 08:03 WAT.</p>
+  </section>
+  <section aria-labelledby="repeat-title">
+    <h2 id="repeat-title">Repeat checks</h2>
+    <p>Passes 17 to 26 re-ran each kept test 3 times per pass. No unreliable test was found.</p>
+  </section>
+  <section aria-labelledby="details-title">
+    <h2 id="details-title">Run details</h2>
+    <table class="versions" aria-labelledby="details-title"><tbody>
+      <tr><th scope="row">Model</th><td>google:gemini-3.1-flash-lite</td></tr>
+      <tr><th scope="row">Tirion version</th><td>tirion 0.5.0.983+a793bae22837</td></tr>
+      <tr><th scope="row">Omega version</th><td>1.9.0</td></tr>
+      <tr><th scope="row">Workflow version</th><td>bw-3</td></tr>
+      <tr><th scope="row">Noctis commit</th><td>0b76b44b0ee60b23451248e19fbc4afa1e76109a</td></tr>
+    </tbody></table>
+  </section>
+  <section aria-labelledby="links-title">
+    <h2 id="links-title">Links</h2>
+    <p class="links"><a href="../../runs/night2/report.html">Original report</a> <a href="https://github.com/ELLA0VICTOR/noctis/blob/main/runs/night2/shift.jsonl">Full log</a> <a href="https://github.com/ELLA0VICTOR/noctis">Repository</a></p>
+    <p>Rebuild: <code>node scripts/morning-page.mjs</code></p>
+  </section>
+</main>
 </body>
 </html>
