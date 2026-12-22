@@ -2,6 +2,7 @@ node_modules/
 dist/
 .noctis/
 .env*
+!/.env.example
 noctis.config.json
 coverage/
 reports/

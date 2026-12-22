@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-labelledby="noctis-title">
+  <title id="noctis-title">Noctis</title>
+  <rect width="120" height="120" rx="26" fill="#0B0B0C"/>
+  <g fill="#37373D">
+    <rect x="28" y="26" width="16" height="18"/>
+    <rect x="52" y="26" width="16" height="18"/>
+    <rect x="76" y="26" width="16" height="18"/>
+    <rect x="28" y="51" width="16" height="18"/>
+    <rect x="76" y="51" width="16" height="18"/>
+    <rect x="28" y="76" width="16" height="18"/>
+    <rect x="52" y="76" width="16" height="18"/>
+    <rect x="76" y="76" width="16" height="18"/>
+  </g>
+  <rect x="52" y="51" width="16" height="18" fill="#FFC46B"/>
+</svg>
