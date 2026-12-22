@@ -13,3 +13,5 @@ checkpoints/
 /runs/retry-rehearsal/
 /runs/sonar-pr-crash/
 /runs/sonar-pr-rehearsal/
+# A screenshot of current main cannot be included in the same SHA it shows.
+/docs/sonar-main-current.png

@@ -101,9 +101,13 @@ until ps -eo pid=,args= | awk -v work="$PWD/.noctis/work/" '
 noctis kill demo1
 ```
 
-Expect the Stryker process line, then `Sent SIGKILL to Noctis run demo1`. After Terminal 1 exits, run in Terminal 2:
+Expect the Stryker process line, then `Sent SIGKILL to Noctis run demo1`. Terminal 1 exits with status 137. The interrupted Stryker child can finish separately; wait for it to leave the Critic output directory before resuming. In Terminal 2:
 
 ```bash
+while ps -eo stat=,args= | awk -v work="$PWD/.noctis/work/" '
+  $1 !~ /^Z/ && $2 ~ /node$/ && $NF ~ /\/critic1\/stryker\.config\.json$/ && index($NF, work) == 1 { found=1 }
+  END { exit !found }
+'; do sleep 0.25; done
 noctis resume demo1
 noctis status demo1
 noctis report demo1
@@ -143,7 +147,8 @@ Limitations: designed for WSL Ubuntu, Vitest, trusted TypeScript forks, and Sona
 
 ## Evidence and tools
 
-- Entry Sonar project: [ELLA0VICTOR_noctis](https://sonarcloud.io/dashboard?id=ELLA0VICTOR_noctis). Informational target project: [ELLA0VICTOR_vpype-js](https://sonarcloud.io/dashboard?id=ELLA0VICTOR_vpype-js).
+- Entry Sonar project: [ELLA0VICTOR_noctis](https://sonarcloud.io/dashboard?id=ELLA0VICTOR_noctis) · [signed-out gate evidence](docs/SONAR.md). Informational target project: [ELLA0VICTOR_vpype-js](https://sonarcloud.io/dashboard?id=ELLA0VICTOR_vpype-js).
+- Fresh public clone: [mid-Stryker SIGKILL and resume evidence](runs/fresh-clone-drill/README.md) · [original drill JSONL](runs/fresh-clone-drill/demo1.jsonl).
 - Target fork: [vpype-js](https://github.com/ELLA0VICTOR/vpype-js), a TypeScript toolkit for pen-plotter vector graphics.
 - Phase 1: [SIGKILL and resume log](runs/phase1-routed/phase1-routed.jsonl) · [kept test-only commit](https://github.com/ELLA0VICTOR/vpype-js/commit/71cd0390c4c73a9353e9224fecc66696b5aff5a9).
 - Built with **Tirion** (primary builder), **Omega**, **SonarQube Cloud**, **Stryker**, and **Vitest**. Secondary AI tool: **Claude** (design review).

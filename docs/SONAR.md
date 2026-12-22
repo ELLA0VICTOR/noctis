@@ -1,0 +1,5 @@
+# Sonar quality gate evidence
+
+[Noctis on SonarQube Cloud](https://sonarcloud.io/dashboard?id=ELLA0VICTOR_noctis) · [signed-out screenshot](sonar-main-e6f5509.png) · [GitHub Actions run](https://github.com/ELLA0VICTOR/noctis/actions/runs/51035657706)
+
+The unchanged gate passed on code commit `e6f5509f5d2c5dd00fa72048bbb6c2f692f7f0af`. The screenshot shows the public dashboard signed out. Its labeled capture annotation includes the full revision from Sonar's public analysis listing and the immutable analysis ID, [`eb8e8767-9127-48dc-999d-8d88786f45ac`](https://sonarcloud.io/api/qualitygates/project_status?analysisId=eb8e8767-9127-48dc-999d-8d88786f45ac). The screenshot commit is a different revision: a screenshot cannot be included in the commit whose SHA it displays. To verify a later `main` revision, match its complete Git SHA against the `revision` in [Sonar's public main analysis list](https://sonarcloud.io/api/project_analyses/search?project=ELLA0VICTOR_noctis&branch=main&p=1&ps=1), then query the quality gate by that entry's analysis ID.
