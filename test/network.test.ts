@@ -49,6 +49,28 @@ describe('connectivity backoff', () => {
     }
   });
 
+  it('does not enter shift-wide backoff when only the Sonar probe fails', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'noctis-sonar-network-'));
+    try {
+      const log = await openEventLog(join(root, 'events.jsonl'), 'test', 'shift');
+      const pause = vi.fn(async () => {});
+      const probe = vi.fn(async () => ['sonarcloud.io']);
+      const recover = networkRecovery(log, () => 0, pause, probe);
+      const request = vi.fn()
+        .mockRejectedValueOnce(new NetworkError('Sonar request failed'))
+        .mockResolvedValue('verified by the actual Sonar request');
+      expect(await recover({ pass: 'p01' })).toBe(true);
+      await expect(retryNetwork(request, () => recover({ pass: 'p01', step: 'sonarCheck' })))
+        .resolves.toBe('verified by the actual Sonar request');
+      expect(request).toHaveBeenCalledTimes(2);
+      expect(probe).toHaveBeenCalledTimes(2);
+      expect(pause).not.toHaveBeenCalled();
+      expect(log.entries).toEqual([]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('resolves the service hosts, uses HEAD without credentials, and distinguishes DNS failures from HTTP status', async () => {
     const resolve = vi.fn<typeof import('node:dns/promises').lookup>().mockImplementation(async (name) => {
       if (name === 'github.com') throw Error('ENOTFOUND');

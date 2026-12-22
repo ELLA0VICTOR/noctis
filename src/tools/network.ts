@@ -2,7 +2,8 @@ import { lookup } from 'node:dns/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { networkEvents, type EventLog } from '../log/events.ts';
 
-const hosts = ['sonarcloud.io', 'generativelanguage.googleapis.com', 'github.com', 'api.github.com'];
+const sonarHost = 'sonarcloud.io';
+const hosts = [sonarHost, 'generativelanguage.googleapis.com', 'github.com', 'api.github.com'];
 const backoffMs = [15_000, 30_000, 60_000];
 const maxWaitMs = 45 * 60_000;
 const codes = /\b(?:ENOTFOUND|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ECONNREFUSED|ENETUNREACH|EHOSTUNREACH|UND_ERR_CONNECT_TIMEOUT|UND_ERR_SOCKET)\b/;
@@ -66,7 +67,9 @@ export function networkRecovery(log: EventLog, now: () => number, pause: (ms: nu
     const deadline = Math.min(stop, now() + maxWaitMs);
     for (let attempt = 0; now() < deadline; attempt++) {
       const hosts = await probe(Math.min(5_000, Math.max(1, deadline - now())));
-      if (!hosts.length) {
+      // An isolated Sonar failure is handled by the Sonar request retries and
+      // existing pending/hold paths. Do not gate the entire shift on that probe.
+      if (hosts.every((host) => host === sonarHost)) {
         if (outage !== undefined) {
           const waitedMs = Math.max(0, Math.round(now() - outage));
           await log.write({ kind: networkEvents.restored, data: { ...context, waitedMs } });
