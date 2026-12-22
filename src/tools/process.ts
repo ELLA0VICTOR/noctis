@@ -7,6 +7,7 @@ interface ProcessOptions {
   timeoutMs: number;
   env?: NodeJS.ProcessEnv;
   signal?: AbortSignal;
+  input?: string;
 }
 
 const outputLimit = 1024 * 1024;
@@ -51,7 +52,7 @@ function capture() {
 // Internal structured consumers (e.g. Git's NUL-delimited output) must check overflow
 // and redact diagnostics themselves, never changing machine data before parsing it.
 export async function runProcessBytes(command: string, args: readonly string[], options: ProcessOptions) {
-  const { cwd, timeoutMs, signal } = options;
+  const { cwd, timeoutMs, signal, input } = options;
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2_147_483_647) {
     throw new Error('Invalid process timeout');
   }
@@ -66,9 +67,10 @@ export async function runProcessBytes(command: string, args: readonly string[], 
 
   return new Promise<{ exitCode: number; timedOut: boolean;
     stdout: ReturnType<typeof stdout.finish>; stderr: ReturnType<typeof stderr.finish> }>((resolve, reject) => {
-    const child = spawn(command, args, { cwd, env, shell: false, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    child.stdout.on('data', stdout.add);
-    child.stderr.on('data', stderr.add);
+    const child = spawn(command, args, { cwd, env, shell: false, detached: true,
+      stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
+    child.stdout?.on('data', stdout.add);
+    child.stderr?.on('data', stderr.add);
     let timedOut = false;
     let aborted = false;
     const kill = () => {
@@ -95,6 +97,14 @@ export async function runProcessBytes(command: string, args: readonly string[], 
       cleanup();
       reject(new Error(redactProcessOutput(error.message, options.env)));
     });
+    child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
+      // A worker that exits before reading input still has a meaningful exit status.
+      if (error.code === 'EPIPE') return;
+      cleanup();
+      kill();
+      reject(new Error('Could not send input to child process'));
+    });
+    child.stdin?.end(input);
     child.once('close', (code, exitSignal) => {
       cleanup();
       const exitCode = timedOut ? 124 : aborted ? 143 : code ?? (exitSignal ? 128 + constants.signals[exitSignal] : 1);

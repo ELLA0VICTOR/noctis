@@ -1,5 +1,5 @@
 import { constants } from 'node:fs';
-import { lstat, open } from 'node:fs/promises';
+import { open } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import type { TirionAttempt } from '../types.ts';
@@ -63,10 +63,18 @@ export async function runTirion(input: TirionInput): Promise<TirionAttempt> {
   if (!Number.isInteger(timeoutSec) || timeoutSec < 1 || timeoutSec > 900) throw new Error('Invalid Tirion timeout');
   const { path } = await dedicatedWorktree(worktree);
   const brief = resolve(briefPath);
-  if (!(await lstat(brief)).isFile()) throw new Error('Tirion brief must be an ordinary file');
+  const file = await open(brief, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  let prompt: string;
+  try {
+    if (!(await file.stat()).isFile()) throw new Error('Tirion brief must be an ordinary file');
+    prompt = await file.readFile('utf8');
+  } finally {
+    await file.close();
+  }
   await writeStderr(stderrPath, ''); // Fail before launching if diagnostics cannot be recorded safely.
+  // Send the generated brief as input, not an @file the worker must be allowed to read.
   const args = [
-    '-p', `@${brief}`, '--cd', path, '--format', 'result-json',
+    '-p', '-', '--cd', path, '--format', 'result-json',
     '--prompt-permission-mode', 'fail-on-ask', '--timeout', String(timeoutSec),
     '--access', 'workspace', '--shell-sandbox', 'required', '--no-subagents', '--no-memory-auto-save', '--ephemeral',
     ...tools.flatMap((tool) => ['--allow-tool', tool]),
@@ -74,7 +82,7 @@ export async function runTirion(input: TirionInput): Promise<TirionAttempt> {
   const command = input.lockPath ? 'flock' : binary;
   const commandArgs = input.lockPath ? ['-n', '-F', resolve(input.lockPath), binary, ...args] : args;
   const processResult = await runProcessBytes(command, commandArgs, {
-    cwd: path, env: selectEnv(cliEnv), timeoutMs: timeoutSec * 1000,
+    cwd: path, env: selectEnv(cliEnv), timeoutMs: timeoutSec * 1000, input: prompt,
   }).catch(async (error: unknown) => {
     await writeStderr(stderrPath, error instanceof Error ? error.message : 'Could not launch Tirion');
     return null;

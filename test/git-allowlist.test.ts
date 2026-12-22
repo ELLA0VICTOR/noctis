@@ -149,6 +149,30 @@ describe('Git worktree containment', () => {
     expect(await readFile(stderrPath, 'utf8')).toBe(stderr);
   });
 
+  it('sends the brief on stdin with fail-on-ask and the required sandbox unchanged', async () => {
+    const binary = join(root, 'check-prompt');
+    const briefPath = join(root, 'outside worker.md');
+    const stderrPath = join(root, 'stderr');
+    const prompt = '# Test the branch\n\nKeep the worker inside its checkout.\n';
+    await writeFile(briefPath, prompt);
+    await writeFile(binary, `#!/usr/bin/env node
+const args = process.argv.slice(2);
+if (args[0] !== '-p' || args[1] !== '-' || args.includes(${JSON.stringify(`@${briefPath}`)})
+  || args[args.indexOf('--prompt-permission-mode') + 1] !== 'fail-on-ask'
+  || args[args.indexOf('--shell-sandbox') + 1] !== 'required') process.exit(9);
+const chunks = [];
+for await (const chunk of process.stdin) chunks.push(chunk);
+if (Buffer.concat(chunks).toString('utf8') !== ${JSON.stringify(prompt)}) process.exit(10);
+console.log(JSON.stringify({ schema_version: 1, session_id: 'fixture-session', outcome: { status: 'completed' },
+  exit_code: 0, exit_classification: 'success', final_text: 'got prompt', approval_bypass: false }));
+`, { mode: 0o700 });
+    const options = { worktree, briefPath, stderrPath, timeoutSec: 10, binary, lockPath: join(root, 'worker.lock') };
+    await expect(runTirion(options)).resolves.toMatchObject({ status: 'completed', summary: 'got prompt' });
+    const alias = join(root, 'brief-alias.md');
+    await symlink(briefPath, alias);
+    await expect(runTirion({ ...options, briefPath: alias })).rejects.toMatchObject({ code: 'ELOOP' });
+  });
+
   it('reports a missing worker binary as a launch usage error', async () => {
     const briefPath = join(root, 'brief.md');
     const stderrPath = join(root, 'stderr');
