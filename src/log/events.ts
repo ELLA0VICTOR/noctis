@@ -10,6 +10,7 @@ const eventSchema = z.object({
 });
 
 export type Event = z.infer<typeof eventSchema>;
+export const networkEvents = { waiting: 'network.waiting', restored: 'network.restored' } as const;
 type EventInput = { kind: string; step?: string; target?: string; data?: Record<string, unknown>; id?: string };
 
 export async function readOptional(path: string) {

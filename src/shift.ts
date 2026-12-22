@@ -9,6 +9,7 @@ import { safeError } from './log/redact.ts';
 import { cleanHeld, decisionEvents, maintain } from './maintenance.ts';
 import { writeReports } from './report/write.ts';
 import { eventPath, procStart, runDirectory, runPass, type Plan } from './run.ts';
+import { networkRecovery } from './tools/network.ts';
 import { runProcess } from './tools/process.ts';
 import { SonarClient } from './tools/sonar.ts';
 import { atomicWrite } from './workflow/checkpoint.ts';
@@ -41,8 +42,9 @@ export async function writeMetadata(root: string, config: Config, log: EventLog)
 
 export type ShiftOptions = { id: string; hours: number; resume: boolean };
 const services = { now: Date.now, monotonic: () => performance.now(), pause: sleep, pass: runPass, maintain, cleanHeld, report: writeReports, metadata: writeMetadata };
+type ShiftRuntime = typeof services & { probe?: (timeoutMs: number) => Promise<string[]> };
 
-export async function runShift(root: string, config: Config, options: ShiftOptions, runtime = services) {
+export async function runShift(root: string, config: Config, options: ShiftOptions, runtime: ShiftRuntime = services) {
   const { id, resume, hours } = options;
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,49}$/.test(id) || !Number.isFinite(hours) || hours <= 0 || hours > 24) throw Error('Invalid shift ID or duration');
   const token = process.env.SONAR_TOKEN?.trim();
@@ -71,12 +73,39 @@ export async function runShift(root: string, config: Config, options: ShiftOptio
   if (state.id !== id) throw Error('Mismatched shift identity');
   const log = await openEventLog(logPath, id, 'shift');
   if (log.entries.some(({ kind }) => kind === 'shift.ended')) return runtime.report(directory, id, config.target.forkUrl);
+  return withShiftErrors(log, () => runLoop(root, config, id, resume, state, log, privateDir, directory, sonar, runtime, now, elapsedClock));
+}
+
+async function withShiftErrors<T>(log: EventLog, run: () => Promise<T>) {
+  const detached = new Set<Promise<void>>();
+  function reportAsyncError(source: string, error: unknown) {
+    const write = log.write({ kind: 'error', data: { source, message: safeError(error) } })
+      .catch(() => { console.error(`Could not persist shift ${source} event`); });
+    detached.add(write);
+    void write.then(() => { detached.delete(write); });
+  }
+  const rejected = (reason: unknown) => { reportAsyncError('unhandledRejection', reason); };
+  const uncaught = (error: Error, origin: NodeJS.UncaughtExceptionOrigin) => { reportAsyncError(origin, error); };
+  process.on('unhandledRejection', rejected);
+  process.on('uncaughtException', uncaught);
+  try { return await run(); }
+  finally {
+    process.off('unhandledRejection', rejected);
+    process.off('uncaughtException', uncaught);
+    await Promise.all(detached);
+  }
+
+}
+
+async function runLoop(root: string, config: Config, id: string, resume: boolean, state: z.infer<typeof shiftSchema>, log: EventLog,
+  privateDir: string, directory: string, sonar: SonarClient, runtime: ShiftRuntime, now: number, elapsedClock: () => number) {
   await atomicWrite(join(privateDir, 'pid'), JSON.stringify({ pid: process.pid, startTicks: await procStart(process.pid) }));
   await log.write({ kind: 'shift.started', id: 'shift:started', data: { ...state, wat: wat(Date.parse(state.startedAt)), plannedEndWat: wat(Date.parse(state.plannedEnd)) } });
   if (resume) await log.write({ kind: 'shift.resumed', data: { continuous: false, wat: wat(now) } });
   if (!log.entries.some(({ kind }) => kind === 'shift.metadata')) await runtime.metadata(root, config, log);
   const stop = Date.parse(state.plannedEnd);
   const start = Date.parse(state.startedAt);
+  const network = networkRecovery(log, elapsedClock, runtime.pause, runtime.probe, stop);
   const passes = log.entries.filter(({ kind }) => kind === 'shift.pass');
   const last = passes.at(-1);
   const unfinished = last && !log.entries.some(({ kind, data }) => ['shift.pass.completed', 'pass.failed'].includes(kind) && data?.pass === last.data?.pass);
@@ -84,10 +113,11 @@ export async function runShift(root: string, config: Config, options: ShiftOptio
   while (elapsedClock() < stop || unfinished && index === passes.length) {
     const pass = `${id}-p${String(index).padStart(2, '0')}`;
     const plan: Plan = { id: pass, shift: id, maxTargets: config.budgets.maxTargetsPerPass, drill: false };
-    const resumePass = Boolean(unfinished && index === passes.length && await readOptional(join(runDirectory(root, pass), 'plan.json')));
-    await log.write({ kind: 'shift.pass', id: `shift:pass:${index}`, data: { pass, index, wat: wat(runtime.now()) } });
     try {
-      await runtime.pass(root, config, plan, resumePass);
+      await log.write({ kind: 'shift.pass', id: `shift:pass:${index}`, data: { pass, index, wat: wat(runtime.now()) } });
+      if (!await network({ pass })) throw Error('Connectivity did not recover within the wait window');
+      const resumePass = Boolean(unfinished && index === passes.length && await readOptional(join(runDirectory(root, pass), 'plan.json')));
+      await runtime.pass(root, config, plan, resumePass, (context) => network({ ...context, pass }));
       const events = await readEvents(eventPath(root, id, pass));
       const considered = decisionEvents(events).length;
       // Scout always re-reads main measures. Recheck pending analyses on every pass,

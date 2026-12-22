@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Config } from '../config.ts';
 import type { Target } from '../types.ts';
 import { redactProcessOutput, runProcessBytes, selectEnv } from './process.ts';
+import { NetworkError } from './network.ts';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
 const oid = /^(?:[a-f\d]{40}|[a-f\d]{64})$/;
@@ -28,6 +29,7 @@ export async function git(cwd: string, args: readonly string[]): Promise<string>
     ...selectEnv(['HOME', 'PATH', 'USER', 'LOGNAME', 'TMPDIR', 'XDG_CONFIG_HOME']),
     LC_ALL: 'C', GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1', GIT_OPTIONAL_LOCKS: '0',
   } });
+  if (result.timedOut && ['fetch', 'push', 'ls-remote'].includes(args[0] ?? '')) throw new NetworkError('Remote Git request timed out');
   if (result.exitCode !== 0) {
     const detail = redactProcessOutput(result.stderr.bytes.toString('utf8')).trim().slice(0, 2000);
     throw new GitError(result.exitCode, `Git ${args[0] ?? 'command'} failed (${result.exitCode})${detail ? `: ${detail}` : ''}`);

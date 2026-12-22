@@ -17,7 +17,7 @@ const attemptSchema = z.object({
 });
 
 type EffectContext = { ledger: Ledger; log: EventLog; target: Target; worktree: string; branch: string; config: Config };
-type WriteInputs = EffectContext & { testFile: string; attempt: 1 | 2; directory: string; brief: () => Promise<string>; pauseUntil?: number };
+type WriteInputs = EffectContext & { testFile: string; attempt: 1 | 2; directory: string; brief: () => Promise<string>; pauseUntil?: number; singleCall?: boolean };
 type WriteResult = { failure: HoldReason | null; result: TirionAttempt | null; sha: string | null };
 
 function writeFailure(result: TirionAttempt): HoldReason {
@@ -59,8 +59,8 @@ export async function writeIdempotently(input: WriteInputs): Promise<WriteResult
     }
     let repeats = existing?.repeats ?? 0;
     if (existing) {
-      const worker = await runProcess('flock', ['-n', lockPath, 'true'], { cwd: directory, timeoutMs: 1000 });
-      if (worker.exitCode !== 0 || repeats > 0 || !(await changedPaths(worktree)).length) {
+      const worker = input.singleCall ? null : await runProcess('flock', ['-n', lockPath, 'true'], { cwd: directory, timeoutMs: 1000 });
+      if (!worker || worker.exitCode !== 0 || repeats > 0 || !(await changedPaths(worktree)).length) {
         await reconcile('outcome_unknown_after_crash');
         return unknown;
       }
@@ -78,7 +78,7 @@ export async function writeIdempotently(input: WriteInputs): Promise<WriteResult
       return response;
     };
     result = await invoke(false);
-    if (result.status === 'disconnected' && repeats === 0 && (await changedPaths(worktree)).length === 0) {
+    if (!input.singleCall && result.status === 'disconnected' && repeats === 0 && (await changedPaths(worktree)).length === 0) {
       await delay(60_000);
       await ledger.start(key, {}, 1);
       result = await invoke(true);

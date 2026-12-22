@@ -33,7 +33,7 @@ function clock() {
     await log.write({ kind: 'shift.metadata', data: { gateStatus: 'OK', gateSha: 'fixture-sha', workflowVersion: 'test' } });
   });
   return { scheduler: { now: () => start + tick + nudge, monotonic: () => tick, pause: pause as unknown as typeof import('node:timers/promises').setTimeout,
-    pass, maintain, cleanHeld, report: writeReports, metadata }, jump: (ms: number) => { nudge += ms; }, pause, pass, metadata };
+    pass, maintain, cleanHeld, report: writeReports, metadata, probe: async () => [] as string[] }, jump: (ms: number) => { nudge += ms; }, pause, pass, metadata };
 }
 
 const config = () => loadConfig('noctis.config.example.json');

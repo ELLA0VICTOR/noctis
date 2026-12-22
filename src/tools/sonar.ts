@@ -1,6 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 import type { Coverage, FileMeasures, SonarVerdict } from '../types.ts';
+import { isNetworkError, NetworkError } from './network.ts';
 
 const apiBase = 'https://sonarcloud.io/api/';
 const requestTimeoutMs = 10_000;
@@ -34,7 +35,7 @@ const prGateResult = z.object({ projectStatus: z.object({ status: gateStatus, co
   errorThreshold: z.string().optional(), comparator: z.string().optional(),
 })).default([]) }) });
 
-type PullRequestVerification = { project: string; pullRequest: number; sha: string; waitMs: number };
+type PullRequestVerification = { project: string; pullRequest: number; sha: string; waitMs: number; throwNetwork?: boolean };
 
 type BranchVerification = {
   project: string;
@@ -44,13 +45,14 @@ type BranchVerification = {
   testFile: string;
   waitMs: number;
   pushedAt: string;
+  throwNetwork?: boolean;
 };
 
 class SonarError extends Error {
   readonly status: number | undefined;
   readonly retryable: boolean;
-  constructor(message: string, status?: number, retryable = false) {
-    super(message);
+  constructor(message: string, status?: number, retryable = false, network = false) {
+    super(message, network ? { cause: new NetworkError('Sonar transport failed') } : undefined);
     this.status = status;
     this.retryable = retryable;
   }
@@ -111,9 +113,9 @@ export class SonarClient {
       return result.data;
     } catch (error) {
       // Never expose response bodies or exception messages from the transport.
-      if (signal.aborted) throw new SonarError(`Sonar ${endpoint}: request timed out`, undefined, !deadline?.aborted);
+      if (signal.aborted) throw new SonarError(`Sonar ${endpoint}: request timed out`, undefined, !deadline?.aborted, !deadline?.aborted);
       if (error instanceof SonarError) throw error;
-      throw new SonarError(`Sonar ${endpoint}: request or response failed`, undefined, true);
+      throw new SonarError(`Sonar ${endpoint}: request or response failed`, undefined, true, isNetworkError(error));
     } finally {
       clearTimeout(timer);
     }
@@ -272,6 +274,7 @@ export class SonarClient {
         await sleep(pollIntervalMs, undefined, { signal: deadline });
       } while (!deadline.aborted);
     } catch (error) {
+      if (!deadline.aborted && input.throwNetwork && isNetworkError(error)) throw error;
       if (!deadline.aborted) return prPending(error instanceof SonarError ? error.message : 'Sonar pull-request verification unavailable');
     } finally {
       clearTimeout(timer);
@@ -313,6 +316,7 @@ export class SonarClient {
       return pending;
     } catch (error) {
       if (deadline.aborted) return pending;
+      if (input.throwNetwork && isNetworkError(error)) throw error;
       return { status: 'failed', coverage: null, detail: error instanceof SonarError ? error.message : 'Sonar verification failed' };
     } finally {
       clearTimeout(timer);

@@ -13,27 +13,29 @@ import { safeError } from '../log/redact.ts';
 import { testPathFor } from '../tools/allowlist.ts';
 import { checkDiff, ensureWorktree, getBase, git, syncRankingCheckout } from '../tools/git.ts';
 import { GitHubPulls } from '../tools/github.ts';
+import { isNetworkError, retryNetwork, type NetworkRecovery } from '../tools/network.ts';
 import { SonarClient } from '../tools/sonar.ts';
 import { installTarget, prepareStryker, runStryker, StrykerTimeoutError } from '../tools/stryker.ts';
 import { localCoverage, runTests } from '../tools/tests.ts';
 import type { HoldReason, Target } from '../types.ts';
 import type { Actions, State, Step } from './define.ts';
 import type { Ledger } from './ledger.ts';
-import { openPullOnce, waitForPull, type Pulls } from './pr-effects.ts';
+import { openPullOnce, pendingPull, waitForPull, type Pulls } from './pr-effects.ts';
 import { publishIdempotently, writeIdempotently } from './reconcile.ts';
 
-export type Services = { config: Config; log: EventLog; ledger: Ledger; root: string; sonar: SonarClient; ask: Ask; done: Set<string>; tirionPauseUntil?: number; pulls?: Pulls };
+export type Services = { config: Config; log: EventLog; ledger: Ledger; root: string; sonar: SonarClient; ask: Ask; done: Set<string>; tirionPauseUntil?: number; pulls?: Pulls; network?: NetworkRecovery };
 
-export function liveServices(config: Config, log: EventLog, ledger: Ledger, root: string, eventDirectory: string, done: Set<string>): Services {
+export function liveServices(config: Config, log: EventLog, ledger: Ledger, root: string, eventDirectory: string, done: Set<string>, network?: NetworkRecovery): Services {
   const sonar = process.env.SONAR_TOKEN?.trim();
   const gemini = process.env.GEMINI_API_KEY?.trim();
   if (!sonar || !gemini) throw Error('SONAR_TOKEN and GEMINI_API_KEY are required');
-  return { config, log, ledger, root, sonar: new SonarClient(sonar), ask: createAgents({ key: gemini, directory: eventDirectory, log }), done,
+  return { config, log, ledger, root, sonar: new SonarClient(sonar), ask: createAgents({ key: gemini, directory: eventDirectory, log, ...(network && { network }) }), done, ...(network && { network }),
     ...(config.publish.sonarPullRequests && { pulls: new GitHubPulls(config.target.forkUrl, config.target.repoPath) }) };
 }
 
 export function makeActions(service: Services): Actions {
-  const { config, root, sonar, ledger, log, ask, done, pulls } = service;
+  const { config, root, sonar, ledger, log, ask, done, pulls, network } = service;
+  const holds = new WeakMap<State, { error: unknown; reason: HoldReason }>();
   const { target: settings, budgets } = config;
   const paths = (target: Target) => {
     const directory = join(root, 'work', target.targetId);
@@ -46,8 +48,10 @@ export function makeActions(service: Services): Actions {
   };
   const failure = async (state: State, step: Step, error: unknown, fallback: HoldReason): Promise<State> => {
     const reason = error instanceof ModelLimited ? 'model_rate_limited' : error instanceof StrykerTimeoutError ? 'stryker_timeout' : fallback;
-    await log.write({ kind: 'error', step, ...(state.target && { target: state.target.targetId }), data: { reason, message: safeError(error) } });
-    return { ...state, failure: reason };
+    const held = { ...state, failure: reason };
+    if (network && isNetworkError(error)) holds.set(held, { error, reason });
+    else await log.write({ kind: 'error', step, ...(state.target && { target: state.target.targetId }), data: { reason, message: safeError(error) } });
+    return held;
   };
   async function write(state: State, attempt: 1 | 2): Promise<State> {
     if (state.failure || !state.target || !state.testFile || (attempt === 2 && !state.retry?.length)) return state;
@@ -56,8 +60,10 @@ export function makeActions(service: Services): Actions {
       const limited = log.entries.findLast(({ kind, data }) => kind === 'tirion.result' && data?.status === 'unavailable');
       const pauseUntil = Math.max(service.tirionPauseUntil ?? 0, limited ? Date.parse(limited.ts) + 30 * 60_000 : 0);
       const result = await writeIdempotently({ ...paths(target), target, config, ledger, log, testFile, attempt, pauseUntil,
-        brief: () => writeBrief(ask, target, testFile, (attempt === 1 ? state.before?.survivors : state.retry) ?? [], attempt === 2) });
-      return { ...state, attempts: attempt, ...(result.sha && { sha: result.sha }), ...(result.failure && { failure: result.failure }) };
+        singleCall: Boolean(network), brief: () => writeBrief(ask, target, testFile, (attempt === 1 ? state.before?.survivors : state.retry) ?? [], attempt === 2) });
+      const next = { ...state, attempts: attempt, ...(result.sha && { sha: result.sha }), ...(result.failure && { failure: result.failure }) };
+      if (network && result.failure === 'tirion_failed' && isNetworkError(result.result)) holds.set(next, { error: result.result, reason: result.failure });
+      return next;
     } catch (error) { return failure(state, attempt === 1 ? 'write1' : 'write2', error, 'tirion_failed'); }
   }
   async function test(state: State) {
@@ -69,7 +75,7 @@ export function makeActions(service: Services): Actions {
     await log.write({ kind: 'test.result', target: target.targetId, data: { result, repeats: budgets.testRepeats } });
     return result === 'passed' ? state : { ...state, failure: result };
   }
-  return {
+  const actions: Actions = {
     async scout(state) {
       try {
         const baseSha = await getBase(config);
@@ -180,11 +186,12 @@ export function makeActions(service: Services): Actions {
       if (config.publish.sonarPullRequests) {
         if (!state.pullRequest || !pulls) return { ...state, failure: 'publish_failed' };
         verdict = await waitForPull({ ledger, log, pulls, target: state.target, branch, base: settings.mainBranch }, state.pullRequest,
-          sonar, settings.sonarProjectKey, budgets.sonarWaitMin * 60_000, state.input.sonarDrill ? state.input.runId : undefined);
+          sonar, settings.sonarProjectKey, budgets.sonarWaitMin * 60_000, state.input.sonarDrill ? state.input.runId : undefined, Boolean(network));
       } else {
         if (!config.publish.sonarBranchAnalysis) return state;
         verdict = await sonar.verifyBranch({ project: settings.sonarProjectKey, mainBranch: settings.mainBranch,
-          branch, sha: state.sha, testFile: state.testFile, waitMs: budgets.sonarWaitMin * 60_000, pushedAt: state.pushedAt });
+          branch, sha: state.sha, testFile: state.testFile, waitMs: budgets.sonarWaitMin * 60_000, pushedAt: state.pushedAt,
+          ...(network && { throwNetwork: true }) });
       }
       await log.write({ kind: `sonar.${verdict.status}`, target: state.target.targetId, data: verdict });
       return { ...state, verdict };
@@ -211,4 +218,33 @@ export function makeActions(service: Services): Actions {
       return { ...state, decision };
     },
   };
+  if (!network) return actions;
+  for (const step of Object.keys(actions) as Step[]) {
+    const action = actions[step];
+    actions[step] = async (state) => {
+      let fallback: State | undefined;
+      const context = { step, ...(state.target && { target: state.target.targetId }) };
+      try {
+        return await retryNetwork(async () => {
+          fallback = undefined;
+          const result = await action(state);
+          const held = holds.get(result);
+          if (!held) return result;
+          fallback = result;
+          throw held.error;
+        }, () => network(context));
+      } catch (error) {
+        if (fallback) {
+          await log.write({ kind: 'error', ...context, data: { reason: holds.get(fallback)?.reason, message: isNetworkError(error) ? 'Network recovery exhausted' : safeError(error) } });
+          return fallback;
+        }
+        if (step !== 'sonarCheck' || !isNetworkError(error)) throw error;
+        const verdict = state.pullRequest ? pendingPull('Network recovery exhausted while checking the pull request')
+          : { status: 'failed' as const, coverage: null, detail: 'Network recovery exhausted while checking branch coverage' };
+        await log.write({ kind: `sonar.${verdict.status}`, ...context, data: verdict });
+        return { ...state, verdict };
+      }
+    };
+  }
+  return actions;
 }

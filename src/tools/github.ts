@@ -1,4 +1,5 @@
 import { runProcess, selectEnv } from './process.ts';
+import { isNetworkError, NetworkError } from './network.ts';
 
 export type PullRequest = { number: number; url: string; headSha: string };
 
@@ -114,10 +115,12 @@ export class GitHubPulls {
           GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1', GH_NO_EXTENSION_UPDATE_NOTIFIER: '1',
         },
       });
-    } catch {
+    } catch (error) {
+      if (isNetworkError(error)) throw new NetworkError('GitHub API request failed');
       throw new Error('Could not run gh api');
     }
-    if (result.timedOut || result.exitCode !== 0) throw new Error('GitHub API request failed');
+    if (result.timedOut || (result.exitCode !== 0 && isNetworkError(result.stderr))) throw new NetworkError('GitHub API request failed');
+    if (result.exitCode !== 0) throw new Error('GitHub API request failed');
     try {
       return JSON.parse(result.stdout) as unknown;
     } catch {

@@ -336,6 +336,20 @@ export async function collectReport(directory: string, id: string, forkUrl?: str
   if (shift) {
     timing.splice(3, 0, ['Planned end', clocks(start?.data?.plannedEnd)]);
     timing.push(['Continuity', interrupted ? 'Interrupted — resumed after a stop' : end ? 'No interruption recorded' : 'Shift end not recorded']);
+    let drops = 0;
+    let waitedMs = 0;
+    let waitingSince: number | undefined;
+    for (const event of events) {
+      if (event.kind === 'network.waiting') {
+        drops++;
+        waitingSince = Date.parse(event.ts);
+      } else if (event.kind === 'network.restored' && waitingSince !== undefined) {
+        if (typeof event.data?.waitedMs === 'number') waitedMs += event.data.waitedMs;
+        waitingSince = undefined;
+      }
+    }
+    if (waitingSince !== undefined) waitedMs += Math.max(0, Date.parse(end?.ts ?? events.at(-1)?.ts ?? '') - waitingSince);
+    timing.push(['Network', `${percent(waitedMs / 60_000)} min waited · ${drops} ${drops === 1 ? 'drop' : 'drops'}`]);
   }
   return {
     id: run, title: instant ? `Noctis · night of ${dateFormat.format(instant)}` : 'Noctis · Morning Report', timing,

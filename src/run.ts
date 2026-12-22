@@ -57,7 +57,7 @@ async function previousRuns(root: string) {
   return { done, tirionPauseUntil };
 }
 
-export async function runPass(root: string, config: Config, plan: Plan, resume: boolean) {
+export async function runPass(root: string, config: Config, plan: Plan, resume: boolean, network?: import('./tools/network.ts').NetworkRecovery) {
   const directory = runDirectory(root, plan.id);
   if (!resume) {
     await mkdir(join(root, '.noctis', 'runs'), { recursive: true, mode: 0o700 });
@@ -72,7 +72,7 @@ export async function runPass(root: string, config: Config, plan: Plan, resume: 
   await log.write({ kind: 'pass.started', id: 'pass:started' });
   const { done: completed, tirionPauseUntil } = await previousRuns(root);
   const ledger = await openLedger(join(root, '.noctis', 'ledger.json'));
-  const actions = makeActions({ ...liveServices(config, log, ledger, join(root, '.noctis'), join(root, 'runs', plan.shift), completed), tirionPauseUntil });
+  const actions = makeActions({ ...liveServices(config, log, ledger, join(root, '.noctis'), join(root, 'runs', plan.shift), completed, network), tirionPauseUntil });
   const checkpoint = resume ? await loadCheckpoint(directory, workflowVersion).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== 'ENOENT') throw error;
     return null;

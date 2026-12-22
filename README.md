@@ -85,7 +85,7 @@ export PATH="$PWD/bin:$PATH"
 noctis doctor && noctis shift --hours 6.5 --id night1
 ```
 
-Leave Windows sleep disabled, the PC on mains power, and the WSL terminal open. Don't change Noctis's code or touch its agents while recording a qualifying run. A 30-minute rehearsal uses `noctis shift --hours 0.5 --id rehearsal`. After an interruption use `noctis shift --resume night1`; the report marks the interruption, and that run no longer counts as continuous. Afterward, `noctis report night1` rebuilds `runs/night1/report.md` and `report.html` from the logs.
+Leave Windows sleep disabled, the PC on mains power, and the WSL terminal open. Don't change Noctis's code or touch its agents while recording a qualifying run. During a short network outage, the shift waits and retries without calling Tirion again for the same write; the Morning Report shows time waited and drops. A 30-minute rehearsal uses `noctis shift --hours 0.5 --id rehearsal`. After an interruption use `noctis shift --resume night1`; the report marks the interruption, and that run no longer counts as continuous. Afterward, `noctis report night1` rebuilds `runs/night1/report.md` and `report.html` from the logs.
 
 Read the report from top to bottom: time and continuity, ready/held/pending counts, per-target PR links and Sonar gate results (with failing conditions), function mutation scores, then errors and environment metadata. The Sonar entry gate status is tied to the analyzed SHA. Neither a 30-minute rehearsal nor a passing gate for an older commit is qualifying overnight evidence.
 

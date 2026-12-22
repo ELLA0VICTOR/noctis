@@ -6,6 +6,7 @@ import { agent, createOmega } from '@future-agi/omega-sdk';
 import type { z } from 'zod';
 import { readEvents, type EventLog } from '../log/events.ts';
 import { safeError, safeJson } from '../log/redact.ts';
+import { isNetworkError, type NetworkRecovery } from '../tools/network.ts';
 import { parseResponse } from './schemas.ts';
 
 export const primaryModel = 'google:gemini-3.1-flash-lite';
@@ -58,7 +59,9 @@ function validate<T>(schema: z.ZodType<T>, content: unknown): { parsed: T } | { 
   }
 }
 
-export function createAgents({ key, directory, log, fetcher = fetch }: { key: string; directory: string; log: EventLog; fetcher?: typeof fetch }): Ask {
+export function createAgents({ key, directory, log, fetcher = fetch, network }: {
+  key: string; directory: string; log: EventLog; fetcher?: typeof fetch; network?: NetworkRecovery;
+}): Ask {
   return async (name, instructions, input, schema, fallback, target) => {
     const data = { agent: name, callId: (log.entries.at(-1)?.seq ?? 0) + 1, ...(target ? { target } : {}) };
     const modelsTried = new Set<string>();
@@ -66,6 +69,7 @@ export function createAgents({ key, directory, log, fetcher = fetch }: { key: st
     let corrected = false;
     let reason = 'Invalid agent output';
     let attempt = 0;
+    let networkRetries = 0;
     try {
       const first = modelPolicy(await shiftEvents(directory), Date.now());
       for (const model of first === primaryModel ? [primaryModel, fallbackModel] : [fallbackModel]) {
@@ -101,6 +105,11 @@ export function createAgents({ key, directory, log, fetcher = fetch }: { key: st
             continue;
           }
           if (result.error instanceof ModelLimited) throw result.error;
+          if (network && isNetworkError(result.error) && networkRetries < 2) {
+            networkRetries++;
+            if (await network({ ...(target && { target }) })) continue;
+            networkRetries = 2;
+          }
           reason = result.response ? `Gemini ${model}: HTTP ${result.response.status}` : safeError(result.error);
           const delayMs = retryDelay(result.response, retries);
           if (delayMs === undefined) break;

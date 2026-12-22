@@ -4,6 +4,7 @@ import type { EventLog } from '../log/events.ts';
 import { safeJson } from '../log/redact.ts';
 import type { GitHubPulls, PullRequest } from '../tools/github.ts';
 import type { SonarClient } from '../tools/sonar.ts';
+import { isNetworkError } from '../tools/network.ts';
 import type { Counts, SonarVerdict, Target } from '../types.ts';
 import type { Ledger } from './ledger.ts';
 
@@ -51,7 +52,7 @@ export function pendingPull(detail: string): SonarVerdict {
 }
 
 export async function waitForPull(effect: Effect, pullRequest: PullRequest, sonar: Pick<SonarClient, 'verifyPullRequest'>,
-  project: string, waitMs: number, drill?: string): Promise<SonarVerdict> {
+  project: string, waitMs: number, drill?: string, throwNetwork = false): Promise<SonarVerdict> {
   const { target, ledger, log, branch, base, pulls } = effect;
   const { number, headSha } = pullRequest;
   const key = `${target.key}:sonar-pr:${number}:${headSha}`;
@@ -59,13 +60,16 @@ export async function waitForPull(effect: Effect, pullRequest: PullRequest, sona
   if (!previous) await ledger.start(key, { number, sha: headSha });
   const startedAt = Date.parse((previous ?? ledger.get(key))!.startedAt);
   const matches = async () => {
-    const current = await pulls.find(branch, base, headSha).catch(() => null);
+    const current = await pulls.find(branch, base, headSha).catch((error: unknown) => {
+      if (throwNetwork && isNetworkError(error)) throw error;
+      return null;
+    });
     return current?.number === number && current.url === pullRequest.url;
   };
   if (!await matches()) return pendingPull('Cannot verify that the pull request is still open at the tested head');
   const saved = savedGate.safeParse(previous?.result.verdict).data;
   if (previous?.status === 'done' && saved) return saved;
-  const input = { project, pullRequest: number, sha: headSha };
+  const input = { project, pullRequest: number, sha: headSha, ...(throwNetwork && { throwNetwork }) };
   await log.write({ kind: 'sonar.wait.started', id: `sonar-wait:${target.targetId}`, target: target.targetId, data: { pullRequest, startedAt: new Date(startedAt).toISOString() } });
   if (drill && !previous) {
     const initial = await sonar.verifyPullRequest({ ...input, waitMs: 0 });
