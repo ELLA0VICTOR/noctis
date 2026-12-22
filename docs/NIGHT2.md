@@ -1,5 +1,13 @@
 # Night2 evidence
 
+<!-- night2-summary:start -->
+- **Night2:** 6h 29m 35s continuous; 26 passes, 0 failed. 31 functions checked: **21 kept, 10 held** (1 `baseline_failed`, 6 `no_improvement`, 3 `tirion_failed`).
+- **Planted mistakes caught:** **360 → 619 of 637** across the 21 kept functions. Stryker counts both kills and timeouts as caught.
+- **New work ran out after pass 16 (08:03 WAT).** Passes 17–26 reran each of the 21 kept tests three times per pass and found no flaky one. The 3 Tirion holds and 1 baseline hold (branch already existed) were failures.
+<!-- night2-summary:end -->
+
+Recompute the summary with `node scripts/night2-summary.mjs`; add `--check` to compare it against both this page and the README.
+
 The [original shift log](../runs/night2/shift.jsonl) and [Morning Report](../runs/night2/report.md) are unchanged. Night2 ran on Noctis commit [`0b76b44b0ee60b23451248e19fbc4afa1e76109a`](https://github.com/ELLA0VICTOR/noctis/commit/0b76b44b0ee60b23451248e19fbc4afa1e76109a), before the recovery fix below.
 
 ## Clock: claim 6h 29m 35s
